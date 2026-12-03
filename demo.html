@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demonstração Blokko</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: o próprio site Be.Co (demonstração do Blokko), sóbrio, preto e branco
+   IDEA: protótipo de alta fidelidade num celular, navegável como no Figma
+   PICTURE: o celular com o site rodando é a peça principal
+   COLOUR and TYPE: preto #000, cards grafite #161616, texto branco e cinza; Geist
+   LAYOUT: painel de instruções à esquerda e celular à direita; no celular, só o site */
+:root{color-scheme:dark;--bg:#000;--card:#161616;--line:#2a2a2a;--ink:#fff;--mute:#8d8d8d;--soft:#bdbdbd}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:#0b0b0b;color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+a{color:inherit}
+.wrap{min-height:100%;display:flex;gap:56px;align-items:center;justify-content:center;padding:32px 24px}
+.side{max-width:380px}
+.side h1{font-size:40px;line-height:1.05;font-weight:600;margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance}
+.side p{color:var(--soft);margin:0 0 18px}
+.side ol{margin:0 0 20px;padding-left:20px;color:var(--soft)}
+.side li{margin-bottom:8px}
+.side li b{color:#fff;font-weight:500}
+.side small{display:block;color:var(--mute);font-size:13px;margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:12px;border:0;background:#f2f2f2;color:#111;font-weight:500;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:#fff;border:1px solid var(--line)}
+.btn:focus-visible,.card:focus-visible,.ic:focus-visible,.back:focus-visible,.tab:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.phone{width:390px;height:844px;border-radius:52px;background:#000;border:10px solid #1c1c1c;box-shadow:0 40px 120px rgba(0,0,0,.6),0 0 0 1px #333;position:relative;overflow:hidden;flex:none}
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;background:var(--bg);scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.wrap{padding:0;display:block}.side{display:none}.phone{width:100%;height:100dvh;border:0;border-radius:0;box-shadow:none}
+.top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:16px 16px 12px;background:linear-gradient(#000 60%,rgba(0,0,0,0));font-weight:500;font-size:15px}
+.back{display:inline-flex;gap:10px;align-items:center;background:none;border:0;padding:6px 0;cursor:pointer;min-height:36px}
+.clock{color:#fff;white-space:nowrap}
+.pad{padding:0 16px}
+.h1{font-size:46px;line-height:1.05;font-weight:500;letter-spacing:-.03em;margin:18px 0 22px}
+.lead{font-size:23px;line-height:1.22;font-weight:500;margin:0 0 28px;text-wrap:pretty}
+.hero-name{font-size:44px;font-weight:500;letter-spacing:-.03em;text-align:center;margin:6px 0 18px;line-height:1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
+.card{position:relative;background:var(--card);border:1px solid #222;border-radius:24px;overflow:hidden;aspect-ratio:1;cursor:pointer;text-align:left;padding:0;display:block;transition:transform .25s,border-color .25s}
+.card:hover{border-color:#444}.card:active{transform:scale(.98)}
+.card.wide{grid-column:span 2;aspect-ratio:auto;height:290px}
+.card .lb{position:absolute;left:22px;right:22px;bottom:20px;display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:500;z-index:2}
+.card img.mk{position:absolute;right:0;top:40px;width:62%;opacity:.95;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%);mask-image:linear-gradient(90deg,transparent,#000 18%)}
+.card img.ph{width:100%;height:100%;object-fit:cover;filter:grayscale(1)}
+.card.wide::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(22,22,22,.95),rgba(22,22,22,0) 45%)}
+.arr{width:18px;height:18px;flex:none}
+.foot{margin-top:40px;padding:22px 16px 40px;border-top:1px solid #222}
+.foot p{margin:0 0 18px;font-weight:500;line-height:1.35}
+.icons{display:flex;gap:8px;flex-wrap:wrap}
+.ic{width:44px;height:44px;border-radius:50%;background:#2b2b2b;border:0;display:grid;place-items:center;cursor:pointer}
+.ic svg{width:19px;height:19px;stroke:#ddd;fill:none;stroke-width:1.6}
+.marq{overflow:hidden;white-space:nowrap;padding:34px 0 10px;cursor:pointer;display:block;width:100%;background:none;border:0;text-align:left}
+.marq span{display:inline-block;font-size:46px;font-weight:500;color:#6d6d6d;letter-spacing:-.02em;animation:m 18s linear infinite;padding-right:30px}
+.marq:hover span{color:#fff}
+@keyframes m{to{transform:translateX(-100%)}}
+.proj{display:block;width:100%;background:var(--card);border:1px solid #222;border-radius:22px;padding:8px 8px 20px;margin-bottom:14px;cursor:pointer;text-align:left}
+.proj img{width:100%;border-radius:16px;display:block;aspect-ratio:1.65;object-fit:cover}
+.proj b{display:block;font-weight:500;font-size:18px;margin:16px 16px 2px}
+.proj i{display:block;font-style:normal;color:var(--mute);margin:0 16px}
+.meta dt{color:var(--mute);margin-top:14px}.meta dd{margin:2px 0 0;font-size:17px}
+.gal{border:1px solid #222;border-radius:22px;padding:8px;background:var(--card);margin:28px 0 14px}
+.gal img{width:100%;display:block;border-radius:14px}
+.sec h3{font-weight:500;font-size:17px;margin:34px 0 10px}
+.sec p{margin:0;color:#ddd}
+.body{font-size:21px;line-height:1.3;font-weight:500;margin:0 0 22px}
+.cv h2{font-size:27px;font-weight:500;margin:48px 0 18px}
+.cv .it{margin-bottom:26px}
+.cv .d{font-size:13px;color:var(--mute);letter-spacing:.04em;font-weight:500}
+.cv .t{font-size:17px;margin-top:6px}.cv .o{color:var(--soft);font-size:15px}
+.cv .x{color:var(--mute);font-size:15px;margin-top:8px}
+.form{background:var(--card);border:1px solid #222;border-radius:24px;padding:24px;margin-top:8px}
+.f{margin-bottom:20px}
+.f>label,.f>legend{display:block;font-weight:500;font-size:15px;margin-bottom:10px;padding:0}
+fieldset{border:0;margin:0 0 20px;padding:0}
+.in{width:100%;min-height:52px;border-radius:14px;background:#1f1f1f;border:1px solid #2c2c2c;padding:12px 16px;font-size:16px;outline:none}
+.in:focus{border-color:#777}
+textarea.in{min-height:140px;resize:vertical}
+.in.bad{border-color:#e5484d}
+.err{color:#ff6b6f;font-size:13px;margin-top:6px;display:none}
+.err.on{display:block}
+.chk{display:flex;align-items:center;gap:12px;min-height:36px;cursor:pointer;font-size:15px}
+.chk input{appearance:none;width:20px;height:20px;border-radius:6px;border:1.5px solid #555;margin:0;flex:none;display:grid;place-items:center;cursor:pointer}
+.chk input:checked{background:#fff;border-color:#fff}
+.chk input:checked::after{content:"";width:10px;height:6px;border-left:2px solid #111;border-bottom:2px solid #111;transform:rotate(-45deg) translate(1px,-1px)}
+.chk input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.send{width:100%;min-height:54px;font-size:17px}
+.send.ok{background:#f2f2f2;color:#111;cursor:default}
+.loader{position:absolute;inset:0;background:#000;z-index:20;display:grid;place-items:center;text-align:center;cursor:pointer;transition:opacity .5s}
+.loader b{display:block;font-size:40px;font-weight:500;letter-spacing:-.02em;animation:in 1s ease both}
+.loader span{color:var(--mute);animation:in 1s .3s ease both;display:block}
+.loader.out{opacity:0;pointer-events:none}
+@keyframes in{from{opacity:0;filter:blur(10px)}}
+.toast{position:absolute;left:16px;right:16px;bottom:22px;z-index:30;background:#f2f2f2;color:#111;border-radius:14px;padding:14px 16px;font-size:14px;font-weight:500;transform:translateY(160%);visibility:hidden;transition:transform .3s,visibility .3s}
+.toast.on{transform:none;visibility:visible}
+.sheet{position:absolute;inset:0;z-index:25;background:rgba(0,0,0,.8);display:none;flex-direction:column}
+.sheet.on{display:flex}
+.sheet .bar{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#111;border-bottom:1px solid #222;font-size:14px}
+.sheet .doc{flex:1;overflow:auto;padding:16px}
+.sheet .doc img{width:100%;display:block;border-radius:6px}
+.view{animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="side" hidden>
+    <h1>Protótipo de alta fidelidade · Blokko</h1>
+    <p>Portfólio de Bernardo Costa, designer gráfico em Belo Horizonte. Navegue no celular ao lado como faria no site de verdade.</p>
+    <p style="color:#fff;font-weight:500;margin-bottom:8px">Tarefas para a avaliação</p>
+    <ol>
+      <li><b>Ver um projeto:</b> abra “Thumbnails para YouTube”.</li>
+      <li><b>Conhecer o designer:</b> leia a página Sobre.</li>
+      <li><b>Ver o currículo</b> e abrir o PDF.</li>
+      <li><b>Pedir um orçamento</b> pelo formulário de contato.</li>
+    </ol>
+    <button class="btn ghost" id="restart" type="button">Recomeçar do início</button>
+    <small>Protótipo para avaliação heurística (UEMG · Design Gráfico). Nenhuma mensagem é enviada de verdade, e links externos não saem do protótipo.</small>
+  </aside>
+
+  <div class="phone" id="phone">
+    <div class="screen" id="screen" aria-live="polite"></div>
+    <div class="loader" id="loader" title="Toque para pular"><div><b>Bernardo Costa</b><span>Designer Gráfico</span></div></div>
+    <div class="sheet" id="sheet" role="dialog" aria-label="Currículo em PDF">
+      <div class="bar"><span>Curriculo_Bernardo_Costa.pdf</span><button class="btn" id="closeSheet" type="button" style="min-height:36px;padding:0 14px">Fechar</button></div>
+      <div class="doc"><img src="img/cv-pdf.jpg" alt="Currículo de Bernardo Costa em PDF"></div>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const scr=$('#screen');
+const ARR='<svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 18 18 6M8 6h10v10"/></svg>';
+const BACK='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 12H4m6-6-6 6 6 6"/></svg>';
+const SOC=[['LinkedIn','<path d="M4 4h16v16H4z"/><path d="M8 10v6M8 7v.5M12 16v-6m0 3c0-2 4-3 4 0v3"/>'],['Behance','<path d="M4 7h5a2.5 2.5 0 0 1 0 5H4zm0 5h5.5a2.5 2.5 0 0 1 0 5H4zM14 8h5m-5 6h6a3 3 0 0 0-6 0 3 3 0 0 0 5.5 1.5"/>'],['Instagram','<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><path d="M16.5 7.5v.01"/>'],['WhatsApp','<path d="M5 19l1.2-3.6A7.5 7.5 0 1 1 9 18.2z"/><path d="M9.5 9.5c0 3 2 5 5 5l1-1.5-2-1-1 .8c-1-.5-1.8-1.3-2.3-2.3l.8-1-1-2z"/>'],['E-mail','<rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="m4 7 8 6 8-6"/>']];
+
+function top(home){return `<div class="top">${home?'<span>Be.Co</span>':`<button class="back" data-go="inicio" type="button">${BACK}Início</button>`}<span class="clock">Belo Horizonte • <span class="hh"></span></span></div>`}
+function marq(txt,go){const t=(txt+' – ').repeat(4);return `<button class="marq" data-go="${go}" type="button" aria-label="${txt}"><span>${t}</span><span>${t}</span></button>`}
+function foot(){return `<footer class="foot"><p>© 2026 Bernardo Costa,<br>Designer Gráfico em BH</p><div class="icons">${SOC.map(([n,p])=>`<button class="ic" type="button" aria-label="${n}" data-ext="${n}"><svg viewBox="0 0 24 24">${p}</svg></button>`).join('')}</div></footer>`}
+
+const PROJ=[['p-jk','JK, o Arquiteto do Amanhã','2026'],['p-thumbs','Thumbnails para YouTube','2024–atual','projeto'],['p-produtos','Produtos do Universo Narrado','2024–atual'],['p-lancamentos','Lançamentos do Universo Narrado','2024–atual'],['p-goat','Goat Shirt','2023–2024']];
+
+const V={
+inicio:()=>`${top(1)}<div class="view"><h1 class="hero-name">Bernardo Costa</h1>
+<div class="grid">
+ <button class="card wide" data-go="portfolio" type="button"><img class="mk" src="img/mockup.jpg" alt=""><span class="lb">Portfólio ${ARR}</span></button>
+ <div class="card" style="cursor:default"><img class="ph" src="img/foto.jpg" alt="Foto de Bernardo Costa"></div>
+ <button class="card" data-go="sobre" type="button"><span class="lb">Sobre mim ${ARR}</span></button>
+ <button class="card" data-go="curriculo" type="button"><span class="lb">Currículo ${ARR}</span></button>
+ <button class="card" data-go="contato" type="button"><span class="lb">Contato ${ARR}</span></button>
+</div>${foot()}</div>`,
+
+portfolio:()=>`${top()}<div class="view"><div class="pad"><h1 class="h1">Portfólio</h1>
+<p class="lead">Design para comunicar: uma seleção de projetos para conteúdo, campanhas, produtos e e-commerce.</p>
+${PROJ.map(([img,t,a,go])=>`<button class="proj" type="button" ${go?`data-go="${go}"`:'data-soon="1"'}><img src="img/${img}.jpg" alt=""><b>${t}</b><i>${a}</i></button>`).join('')}
+</div>${marq('Tem um projeto? Vamos conversar','contato')}${foot()}</div>`,
+
+projeto:()=>`<div class="top"><button class="back" data-go="portfolio" type="button">${BACK}Voltar</button><span class="clock">Belo Horizonte • <span class="hh"></span></span></div>
+<div class="view"><div class="pad"><h1 class="h1" style="font-size:32px;margin-bottom:6px">Thumbnails para YouTube</h1><p style="color:var(--mute);margin:0 0 24px;font-size:17px">Thumbnails</p>
+<div class="gal" style="margin-top:0"><img src="img/j-hero.jpg" alt="Mosaico de thumbnails"></div>
+<p style="font-size:17px;margin:28px 0 8px">Thumbnails para o YouTube do Universo Narrado, maior escola de exatas do Brasil, com 1,2 milhão de inscritos, e para Bella Nazar. Cada capa resume o tema do vídeo em uma imagem que precisa ser entendida em poucos segundos.</p>
+<dl class="meta"><dt>Cliente:</dt><dd>Universo Narrado e Bella Nazar</dd><dt>Função:</dt><dd>Designer gráfico</dd><dt>Ano:</dt><dd>2024–atual</dd></dl>
+<div class="gal"><img src="img/j-g1.jpg" alt="Thumbnails: Estoicismo, +900 em Matemática, Repertórios ENEM, Clóvis de Barros"></div>
+<div class="gal" style="margin-top:0"><img src="img/j-g2.jpg" alt="Thumbnails: debate político, fórmula da introdução, engenheiro vs físico vs matemático"></div>
+<div class="sec"><h3>Desafio</h3><p>Fazer o vídeo se destacar entre muitos outros na tela, em um espaço pequeno em que a mensagem precisa ser lida em poucos segundos.</p>
+<h3>Objetivo</h3><p>Traduzir o tema de cada vídeo em uma imagem clara e fiel ao conteúdo, que deixe o espectador curioso para assistir.</p>
+<h3>Entregas</h3><p>Thumbnails com hierarquia clara entre título, imagem e cor, aplicadas de forma consistente nos vídeos do canal.</p></div>
+<div class="gal"><img src="img/j-g3.jpg" alt="Thumbnails: Vicie-se em aprender, Virou ENEM, Liberdade, Humanas na prática"></div>
+</div>${marq('Tem um projeto? Vamos conversar','contato')}${foot()}</div>`,
+
+sobre:()=>`${top()}<div class="view"><div class="pad"><h1 class="h1">Sobre</h1>
+<p class="body">Me chamo Bernardo Costa e sou designer gráfico em Belo Horizonte. Meu primeiro contato com o design foi em 2020, criando artes para jogadores de e-sports. Em 2022, entrei no curso de Ciência da Computação da UFSJ e, no ano seguinte, cofundei a Goat Shirt — onde o design deixou de ser hobby e virou profissão.</p>
+<p class="body">Foi aí que decidi mudar de rota: em 2024, iniciei a graduação em Design Gráfico na Escola de Design da UEMG e entrei para o Universo Narrado, a maior escola de exatas do Brasil, com mais de 1,2 milhão de inscritos no YouTube. Lá, crio peças digitais, editoriais e para eventos e, desde 2025, também apoio a coordenação do time de conteúdo.</p>
+<p class="body">Hoje, levo para cada projeto um pouco de cada etapa dessa trajetória: o raciocínio lógico da computação, o senso prático de quem empreendeu e o cuidado com os detalhes que o design exige.</p>
+<p style="color:var(--soft);font-size:17px;margin:40px 0 16px">Quer conhecer a trajetória em detalhes?</p>
+<button class="btn" data-go="curriculo" type="button" style="min-height:52px;padding:0 28px">Ver currículo completo</button>
+</div>${marq('Acesse meus projetos','portfolio')}${foot()}</div>`,
+
+curriculo:()=>{const it=(d,t,o,x)=>`<div class="it"><div class="d">${d}</div><div class="t">${t}</div><div class="o">${o}</div>${x?`<div class="x">${x}</div>`:''}</div>`;
+return `${top()}<div class="view"><div class="pad cv"><h1 class="h1">Currículo</h1>
+<div style="font-size:15px"><div style="font-weight:500">Designer Gráfico</div><div style="color:var(--soft)">Belo Horizonte, MG</div><div style="color:var(--soft)">Aberto a novas oportunidades</div></div>
+<button class="btn" id="pdf" type="button" style="margin:22px 0 30px">Baixar PDF</button>
+<p class="body">Comunicação visual para marketing e conteúdo: campanhas, redes sociais, publicações e eventos. Graduando em Design Gráfico pela UEMG, com quatro períodos de Ciência da Computação na UFSJ e vivência no apoio à coordenação de um time de conteúdo.</p>
+<h2>Experiência</h2>
+${it('JUL. 2024 – ATUAL','Designer Gráfico','Universo Narrado','Design para a maior escola de exatas do Brasil, com mais de 1,2 milhão de inscritos no YouTube: criativos estáticos, thumbnails, banners, capas de livros, PDFs, peças para eventos e campanhas de lançamento, além de imagens e vídeos com IA. Desde janeiro de 2025, também apoio a coordenação do time de conteúdo.')}
+${it('MAI. 2023 – MAR. 2024','Cofundador e Diretor Criativo','Goat Shirt','Responsável por toda a frente criativa de um e-commerce de camisas de futebol: criativos para anúncios e remarketing, banners e a comunicação visual da loja.')}
+${it('2020','Designer Freelancer','E-sports','Artes para jogadores profissionais de e-sports — os primeiros projetos na área.')}
+<h2>Formação</h2>
+${it('2024 – 2027','Graduação em Design Gráfico','UEMG – Escola de Design','Escola de Design da UEMG: pioneira no ensino de design em Minas Gerais, com 70 anos de história e mestrado e doutorado em Design avaliados com conceito 5 pela CAPES. Previsão de conclusão: dezembro de 2027.')}
+${it('2022 – 2023','Ciência da Computação','UFSJ – Universidade Federal de São João del-Rei','Quatro períodos cursados, com base em lógica, programação e sistemas. Em 2024, mudei de curso para o Design Gráfico.')}
+<h2>Competências</h2>
+${it('DIGITAL','Peças digitais','Campanhas, redes sociais, banners e PDFs','Criativos pensados para performar no feed, no anúncio e no YouTube.')}
+${it('EDITORIAL','Peças editoriais e para eventos','Capas de livros, PDFs e eventos','Capas de livros, materiais editoriais e peças para eventos presenciais.')}
+${it('IA','IA no fluxo de trabalho','Imagens, vídeos e demandas operacionais','Uso IA para criar imagens e vídeos e acelerar a produção sem perder o padrão visual.')}
+${it('EQUIPE','Apoio à coordenação','Time de conteúdo do Universo Narrado','Desde 2025, apoio a coordenação do time de conteúdo, unindo o olhar criativo à gestão da equipe.')}
+<h2>Ferramentas e idiomas</h2>
+${[['Domínio','Photoshop, Figma'],['Uso frequente','Illustrator, Framer'],['Uso pontual','Premiere, InDesign'],['IA e produtividade','Claude, ChatGPT, Gemini, Notion e Miro'],['Idiomas','Inglês avançado, espanhol básico']].map(([a,b])=>`<div class="it"><div class="o" style="color:var(--mute)">${a}</div><div class="t" style="margin-top:2px">${b}</div></div>`).join('')}
+</div>${marq('Acesse meus projetos','portfolio')}${foot()}</div>`},
+
+contato:()=>`${top()}<div class="view"><div class="pad"><h1 class="h1">Contato</h1>
+<p class="lead">Tem um projeto em mente? Me conte um pouco sobre ele pelo formulário — ou, se preferir, fale direto comigo por e-mail ou WhatsApp.</p>
+<dl class="meta" style="margin:0 0 28px"><dt style="margin-top:0">WhatsApp:</dt><dd style="font-size:22px">(37) 9 8803-3948</dd><dt>E-mail:</dt><dd style="font-size:22px">contato@bernardocosta.me</dd></dl>
+<form class="form" id="form" novalidate>
+ <div class="f"><label for="nome">Nome completo</label><input class="in" id="nome" autocomplete="name" placeholder="Ex.: João da Silva"><div class="err" id="e-nome">Informe seu nome.</div></div>
+ <div class="f"><label for="email">E-mail</label><input class="in" id="email" type="email" inputmode="email" autocomplete="email" placeholder="seu@email.com"><div class="err" id="e-email">Informe um e-mail válido, como nome@exemplo.com.</div></div>
+ <fieldset><legend style="font-weight:500;font-size:15px;margin-bottom:10px">O que vamos criar juntos?</legend>
+ ${['Criativos para redes sociais e anúncios','Thumbnails e conteúdo para YouTube','Capas, PDFs e materiais editoriais','Peças para eventos','Vaga ou proposta de trabalho','Outro'].map((o,i)=>`<label class="chk"><input type="checkbox" name="tipo" value="${i}">${o}</label>`).join('')}
+ <div class="err" id="e-tipo">Escolha pelo menos uma opção.</div></fieldset>
+ <div class="f"><label for="msg">Conte mais sobre o projeto</label><textarea class="in" id="msg" placeholder="Prazo, objetivo, referências…"></textarea><div class="err" id="e-msg">Escreva uma mensagem curta sobre o projeto.</div></div>
+ <button class="btn send" id="send" type="submit">Enviar</button>
+</form></div>${foot()}</div>`
+};
+
+let cur='';
+function go(name,push=true){
+  if(!V[name])name='inicio';
+  cur=name; scr.innerHTML=V[name](); scr.scrollTop=0; tick();
+  if(push){try{history.replaceState(null,'','#'+name)}catch(e){}}
+  if(name==='contato')bindForm();
+}
+function tick(){const t=new Intl.DateTimeFormat('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'}).format(new Date());document.querySelectorAll('.hh').forEach(e=>e.textContent=t)}
+setInterval(tick,20000);
+
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+
+scr.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go);return}
+  const x=e.target.closest('[data-ext]');if(x){toast(`No site, abriria o ${x.dataset.ext} em outra aba.`);return}
+  if(e.target.closest('[data-soon]')){toast('Neste protótipo, o projeto navegável é “Thumbnails para YouTube”.');return}
+  if(e.target.closest('#pdf')){$('#sheet').classList.add('on');$('#closeSheet').focus()}
+});
+$('#closeSheet').addEventListener('click',()=>{$('#sheet').classList.remove('on');const p=$('#pdf');if(p)p.focus()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#sheet').classList.remove('on')});
+
+function bindForm(){
+  const f=$('#form');
+  const show=(id,bad,el)=>{$('#e-'+id).classList.toggle('on',bad);if(el)el.classList.toggle('bad',bad)};
+  ['nome','email','msg'].forEach(id=>$('#'+id).addEventListener('input',()=>show(id,false,$('#'+id))));
+  f.addEventListener('change',e=>{if(e.target.name==='tipo')show('tipo',false)});
+  f.addEventListener('submit',e=>{
+    e.preventDefault();
+    const n=$('#nome'),m=$('#email'),t=$('#msg'),s=$('#send');
+    if(s.classList.contains('ok'))return;
+    const bn=!n.value.trim(),bm=!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m.value.trim()),bt=!f.querySelector('[name=tipo]:checked'),bx=t.value.trim().length<5;
+    show('nome',bn,n);show('email',bm,m);show('tipo',bt);show('msg',bx,t);
+    const first=[[bn,n],[bm,m],[bt,f.querySelector('[name=tipo]')],[bx,t]].find(a=>a[0]);
+    if(first){first[1].focus();return}
+    s.textContent='Enviando…';s.disabled=true;
+    setTimeout(()=>{s.textContent='Obrigado! Sua mensagem foi enviada.';s.classList.add('ok');s.disabled=false;toast('A resposta chega no e-mail que você informou.')},900);
+  });
+}
+
+function boot(){
+  const l=$('#loader');l.classList.remove('out');
+  const h=(location.hash||'').slice(1);go(V[h]?h:'inicio',false);
+  const done=()=>l.classList.add('out');
+  l.onclick=done;setTimeout(done,1500);
+}
+($('#restart')||{addEventListener(){}}).addEventListener('click',()=>{try{history.replaceState(null,'','#inicio')}catch(e){}location.hash='inicio';boot()});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(V[h]&&h!==cur)go(h,false)});
+boot();
+}
+</script>
+</body>
+</html>

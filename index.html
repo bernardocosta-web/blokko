@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blokko · protótipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='9' fill='%23000'/%3E%3Crect x='8' y='8' width='9' height='28' rx='2' fill='%23fff'/%3E%3Crect x='19' y='19' width='17' height='7' rx='2' fill='%233D63FF'/%3E%3Crect x='19' y='29' width='17' height='7' rx='2' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+/* VOICE: produto para designers iniciantes, direto e calmo; fala com quem nunca publicou um site
+   IDEA: montar bloco por bloco, como o logo: o portfólio se monta diante de quem visita
+   PICTURE: no topo, um celular que monta um portfólio de exemplo bloco por bloco e troca de dono e de tema
+   COLOUR and TYPE: preto, grafite azulado e branco, azul-cobalto só em ação e estado; Geist em quatro tamanhos
+   LAYOUT: página do produto, demonstração, compra, assistente com prévia ao lado, publicação */
+:root{color-scheme:dark;--bg:#000;--bg2:#0b0c10;--card:#16181f;--line:#262a36;--blue:#3D63FF;--blue2:#5577FF;--bluet:#8FA4FF;--ink:#fff;--mute:#8f8f8f;--soft:#c4c4c4;--ok:#3ecf8e;--bad:#ff6b6f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+h1[tabindex="-1"]:focus{outline:none}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:inherit}
+img{max-width:100%}
+.nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px max(4vw,16px);background:rgba(0,0,0,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{font-weight:600;font-size:19px;letter-spacing:-.02em;background:none;border:0;cursor:pointer;padding:0;display:flex;align-items:center;gap:8px}
+.logo svg{width:22px;height:22px;flex:none}.logo{font-weight:700;letter-spacing:-.045em;font-size:21px}
+.links{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.lk{background:none;border:0;color:var(--soft);padding:10px 12px;border-radius:10px;cursor:pointer;min-height:44px}
+.lk:hover{color:#fff;background:#151515}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:12px;border:1px solid var(--blue);background:var(--blue);color:#fff;font-weight:500;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn{transition:background-color .15s,border-color .15s,transform .1s}
+.btn:hover{background:#2C50E8;border-color:#2C50E8}
+.btn:active{transform:scale(.98)}
+::selection{background:var(--blue);color:#fff}
+input,textarea{caret-color:var(--blue)}
+html{scrollbar-color:#2a2f3d #000}
+.lnk,a{text-underline-offset:3px}
+/* palco do topo: portfólio montado bloco por bloco */
+.stage{position:relative;display:grid;justify-items:center;gap:16px}
+.stage::before{content:"";position:absolute;left:10%;right:10%;top:6%;height:70%;background:radial-gradient(closest-side,rgba(61,99,255,.30),transparent);filter:blur(28px);z-index:-1;pointer-events:none}
+.sp{width:min(300px,100%);aspect-ratio:390/790;border-radius:42px;border:9px solid #1d1f27;box-shadow:0 30px 70px -20px rgba(0,0,0,.8),0 0 0 1px #2a2f3d;overflow:hidden;background:#000;color:#fff;position:relative;transition:background-color .6s,color .6s}
+.sp.light{background:#f2f2ef;color:#111}
+.sp .scr{position:absolute;inset:0;padding:16px 12px 14px;display:flex;flex-direction:column;gap:10px}
+.sp .top{display:flex;justify-content:space-between;font-size:10.5px;font-weight:500;opacity:.8}
+.sp .nm{font-size:25px;font-weight:600;letter-spacing:-.03em;text-align:center;line-height:1.1;min-height:28px;white-space:nowrap}
+.sp .car{display:inline-block;width:2px;height:.85em;background:var(--blue);vertical-align:-1px;margin-left:2px}
+.sp .pf{text-align:center;font-size:11px;opacity:.65;margin-top:-6px;min-height:14px}
+.sp .g{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.25fr 1fr 1fr;gap:8px;flex:1}
+.blk{border-radius:16px;position:relative;overflow:hidden;background:#16181f;display:flex;align-items:flex-end;padding:10px;font-size:11px;font-weight:500;transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1),clip-path .7s cubic-bezier(.16,1,.3,1),background-color .6s}
+.sp.light .blk{background:#fff}
+.blk.w{grid-column:span 2}
+.blk svg{position:absolute;inset:0;width:100%;height:100%}
+.blk span{position:relative}
+.blk span{white-space:nowrap;flex:none}
+.blk.art span{background:rgba(0,0,0,.6);color:#fff;padding:3px 8px;border-radius:8px}
+.blk:not(.w).art span{font-size:10px;padding:3px 6px}
+.blk .ini{position:absolute;inset:0;display:grid;place-items:center}
+.blk .ini svg{position:static;width:46%;height:auto;opacity:.95}
+.sp.pre .blk{opacity:0;transform:translateY(16px) scale(.94);clip-path:inset(18% 18% 18% 18% round 16px)}
+.sp .blk.vis{opacity:1;transform:none;clip-path:inset(0 0 0 0 round 16px)}
+.sp .seal{font-size:9.5px;opacity:.5;text-align:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.chips span{font-size:13px;border:1px solid var(--line);border-radius:99px;padding:5px 12px;color:var(--mute);transition:background-color .25s,color .25s,border-color .25s}
+.chips span.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.stage small{font-size:13px;color:var(--mute)}
+/* passos */
+.rail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:36px;position:relative;list-style:none;padding:0}
+.rail::before{content:"";position:absolute;left:16px;right:16px;top:16px;height:1px;background:linear-gradient(90deg,var(--blue),#2a2f3d)}
+.rail li{position:relative}
+.rail b.n{display:grid;place-items:center;width:33px;height:33px;border-radius:50%;background:#000;border:1px solid var(--blue);color:#fff;font-size:14px;font-weight:600;margin-bottom:16px;position:relative}
+.rail li:first-child b.n{background:var(--blue)}
+.rail h3{font-size:19px;margin-bottom:6px}
+.rail p{margin:0;color:var(--soft);font-size:15px;max-width:30ch}
+/* o que separar */
+.need{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:48px;align-items:start}
+.need ul{list-style:none;padding:0;margin:0}
+.need li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding:18px 0;border-top:1px solid var(--line)}
+.need li:last-child{border-bottom:1px solid var(--line)}
+.need svg{width:44px;height:44px}
+.need b{font-weight:500;display:block;font-size:17px}
+.need span{color:var(--soft);font-size:15px}
+.cta-end{text-align:center}
+.cta-end .h2{margin-bottom:10px}
+.cta-end p{color:var(--soft);margin:0 auto 24px;max-width:46ch}
+.btn.sec{background:transparent;color:#fff;border-color:#3a3a3a}.btn.sec:hover{border-color:#777}
+.btn.sm{min-height:40px;padding:0 14px;font-size:14px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--bluet);outline-offset:3px}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.in-w{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-weight:500;letter-spacing:-.025em;margin:0}
+.h1{font-size:clamp(38px,6vw,64px);line-height:1.02;text-wrap:balance}
+.h2{font-size:clamp(28px,3.6vw,40px);line-height:1.08;margin-bottom:12px;text-wrap:balance}
+.lead{font-size:19px;color:var(--soft);max-width:560px;margin:18px 0 28px}
+.mute{color:var(--mute)}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.phone{width:300px;aspect-ratio:390/844;border-radius:42px;border:9px solid #1d1d1d;box-shadow:0 0 0 1px #333,0 40px 100px rgba(255,255,255,.06);overflow:hidden;background:#000;margin:0 auto;position:relative}
+.phone iframe{border:0;width:390px;height:844px;transform-origin:0 0;position:absolute;inset:0}
+.steps4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
+.box b.n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font-size:14px;margin-bottom:14px}
+.box h3{font-size:18px;margin-bottom:6px}
+.box p{margin:0;color:var(--soft);font-size:15px}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px;display:flex;flex-direction:column}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(min-width:601px){.plan.g ul{margin-top:51px}}
+.plan.hi{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.plan .pr{font-size:40px;font-weight:500;letter-spacing:-.02em;margin:10px 0 2px}
+.plan ul{list-style:none;padding:0;margin:20px 0 26px;flex:1}
+.plan li{padding:7px 0 7px 28px;position:relative;color:var(--soft);border-top:1px solid #222}
+.plan li::before{content:"";position:absolute;left:4px;top:15px;width:10px;height:6px;border-left:2px solid var(--bluet);border-bottom:2px solid var(--bluet);transform:rotate(-45deg)}
+.plan li.no{color:#5c5c5c}.plan li.no::before{border:0;height:2px;width:10px;background:#5c5c5c;transform:none;top:19px}
+.tag{display:inline-block;font-size:13px;padding:3px 10px;border-radius:99px;background:var(--blue);color:#fff;font-weight:500}
+.faq details{border-top:1px solid var(--line);padding:16px 0}
+.faq summary{cursor:pointer;font-size:18px;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::after{content:"+";color:var(--mute)}.faq details[open] summary::after{content:"–"}
+.faq p{color:var(--soft);margin:10px 0 0;max-width:720px}
+footer.ft{border-top:1px solid var(--line);padding:28px max(5vw,16px);color:var(--mute);font-size:14px}
+/* formulários */
+.f{margin-bottom:18px}
+.f label,.lbl{display:block;font-weight:500;font-size:15px;margin-bottom:8px}
+.hint{font-size:13px;color:var(--mute);margin-top:6px}
+.in{width:100%;min-height:50px;border-radius:12px;background:#141414;border:1px solid #2c2c2c;padding:12px 14px;font-size:16px;outline:none}
+.in:focus{border-color:var(--blue)}
+textarea.in{min-height:96px;resize:vertical}
+.in.bad{border-color:var(--bad)}
+.err{color:var(--bad);font-size:13px;margin-top:6px;display:none}.err.on{display:block}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{display:block;border:1px solid #2c2c2c;border-radius:16px;padding:16px;cursor:pointer;background:#111}
+.opt:has(input:checked){border-color:var(--blue);background:#141a33}
+.opt input{accent-color:var(--blue);margin-right:8px}
+.opt small{display:block;color:var(--mute);margin-top:4px}
+.wrapf{max-width:620px;margin:0 auto}
+.crumbs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.crumbs span{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:4px 12px}
+.crumbs span.on{color:#fff;background:var(--blue);border-color:var(--blue)}
+.crumbs span.done{color:#fff}
+/* assistente */
+.wiz{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:40px;align-items:start}
+.stepper{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 26px}
+.stp{border:1px solid var(--line);background:#0f0f0f;border-radius:99px;padding:8px 14px;font-size:14px;cursor:pointer;color:var(--soft);min-height:40px}
+.stp.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.stp.done{color:#fff;border-color:#555}
+.stp.done::before{content:"✓ "}
+.saved{font-size:13px;color:var(--mute)}
+.pane{min-height:360px}
+.navb{display:flex;justify-content:space-between;gap:12px;margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+.prev{position:sticky;top:90px}
+.prev .cap{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:14px;color:var(--mute)}
+.mini{width:100%;aspect-ratio:390/760;border-radius:34px;border:8px solid #1d1d1d;box-shadow:0 0 0 1px #333;overflow:hidden;position:relative}
+.ms{position:absolute;inset:0;overflow:auto;scrollbar-width:none;padding:12px 10px 20px;font-size:12px;transition:background .3s,color .3s}
+.ms.dark{background:#000;color:#fff}.ms.light{background:#f3f3f3;color:#111}
+.ms .mt{display:flex;justify-content:space-between;font-weight:500;font-size:11px;margin-bottom:8px}
+.ms .mn{font-size:25px;font-weight:500;text-align:center;letter-spacing:-.03em;margin:4px 0 10px;line-height:1.05;overflow-wrap:anywhere}
+.ms .mg{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ms .mc{border-radius:14px;aspect-ratio:1;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:10px;font-weight:500;font-size:12.5px}
+.ms.dark .mc{background:#161616;border:1px solid #232323}.ms.light .mc{background:#fff;border:1px solid #e3e3e3}
+.ms .mc.w{grid-column:span 2;aspect-ratio:1.55}
+.ms .mc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ms .mc.w img{opacity:.8}
+.ms .mc span{position:relative;z-index:1;background:inherit}
+.ms .mc.w span{background:rgba(0,0,0,.65);color:#fff;padding:3px 8px;border-radius:8px}
+.ms .ph0{position:absolute;inset:0;display:grid;place-items:center;font-size:30px;font-weight:600;color:#777}
+.ms .mf{margin-top:12px;font-size:10.5px;opacity:.7}
+.ms .seal{margin-top:8px;font-size:10px;opacity:.6;text-align:center}
+.lock{font-size:12px;border:1px solid #444;border-radius:99px;padding:2px 9px;color:var(--soft);margin-left:6px;white-space:nowrap}
+.tg{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.tg small{display:block;color:var(--mute);font-size:13px}
+.sw{appearance:none;width:46px;height:28px;border-radius:99px;background:#333;position:relative;cursor:pointer;flex:none;margin:0;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw:checked{background:var(--blue)}.sw:checked::after{background:#fff;transform:translateX(18px)}
+.sw:disabled{opacity:.35;cursor:not-allowed}
+.drop{border:1.5px dashed #3a3a3a;border-radius:18px;padding:22px;text-align:center;cursor:pointer;display:block;color:var(--soft)}
+.drop:hover{border-color:#888}
+.drop img{width:140px;height:140px;object-fit:cover;border-radius:16px;display:block;margin:0 auto 12px;filter:grayscale(.1)}
+.pj{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;background:#0f0f0f}
+.pj .th{width:64px;height:46px;border-radius:8px;background:#222 center/cover;display:grid;place-items:center;color:#666;font-size:12px}
+.pj b{font-weight:500;display:block}.pj i{font-style:normal;color:var(--mute);font-size:13px}
+.icb{width:40px;height:40px;border-radius:10px;border:1px solid #333;background:none;cursor:pointer;color:var(--soft)}
+.icb:hover{border-color:#888;color:#fff}
+.addp{border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px;background:#0c0c0c}
+.two{display:grid;grid-template-columns:1fr 140px;gap:10px}
+.chk{list-style:none;padding:0;margin:0 0 22px}
+.chk li{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.chk .d{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;flex:none}
+.chk .d.y{background:var(--ok);color:#000}.chk .d.n{background:#3a1d1e;color:var(--bad)}.chk .d.w{background:#3a321a;color:#f5c451}
+.chk li span{flex:1}
+.lnk{background:none;border:0;color:var(--bluet);text-decoration:underline;cursor:pointer;padding:6px}
+.addr{display:flex;align-items:stretch;border:1px solid #2c2c2c;border-radius:12px;overflow:hidden;background:#141414}
+.addr input{border:0;background:none;flex:1;padding:12px 14px;font-size:16px;outline:none;min-height:50px}
+.addr span{display:grid;place-items:center;padding:0 14px;color:var(--mute);background:#1b1b1b;white-space:nowrap}
+.prog{list-style:none;padding:0;margin:18px 0}
+.prog li{padding:8px 0;color:var(--mute)}.prog li.on{color:#fff}.prog li.on::before{content:"✓ ";color:var(--ok)}
+.url{font-size:clamp(20px,3vw,28px);font-weight:500;word-break:break-all}
+.share{background:#0f0f0f;border:1px solid var(--line);border-radius:14px;padding:16px;color:var(--soft);white-space:pre-wrap;font-size:15px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);visibility:hidden;background:#f2f2f2;color:#111;border-radius:12px;padding:12px 16px;font-weight:500;font-size:14px;z-index:50;transition:transform .3s,visibility .3s;display:flex;gap:14px;align-items:center;max-width:calc(100vw - 32px)}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+.toast button{background:none;border:0;text-decoration:underline;cursor:pointer;color:#000;font-weight:600;padding:4px}
+.pix{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center;background:#0f0f0f;border:1px solid var(--line);border-radius:16px;padding:16px}
+.qr{width:150px;height:150px;background:#fff;border-radius:10px;padding:10px}
+.note{font-size:13px;color:var(--mute);border-left:2px solid #444;padding-left:10px;margin-top:14px}
+.mtoggle{display:none}
+.view{animation:fd .35s ease}
+@keyframes fd{from{opacity:0;transform:translateY(8px)}}
+@media(max-width:900px){.hero,.wiz,.need{grid-template-columns:minmax(0,1fr)}.need{gap:24px}.rail{grid-template-columns:1fr 1fr;row-gap:36px}.rail::before{display:none}.steps4{grid-template-columns:1fr 1fr}.prev{position:static;display:none}.prev.show{display:block}.mtoggle{display:inline-flex}.mini{max-width:340px;margin:0 auto}}
+@media(max-width:600px){.rail{grid-template-columns:1fr;row-gap:26px}.plans,.choice{grid-template-columns:1fr}.steps4{grid-template-columns:1fr}.pix{grid-template-columns:1fr}.two{grid-template-columns:1fr}.lk.hide-s{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.sp.pre .blk{opacity:1;transform:none;clip-path:none}}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Principal">
+  <button class="logo" data-go="produto" type="button" aria-label="Blokko, página inicial"><svg viewBox="0 0 44 44" aria-hidden="true"><rect x="0" y="0" width="14" height="44" rx="3" fill="#fff"/><rect x="17" y="17" width="27" height="12" rx="3" fill="#3D63FF"/><rect x="17" y="32" width="27" height="12" rx="3" fill="#fff"/></svg>Blokko</button>
+  <div class="links">
+    <button class="lk hide-s" data-go="demo" type="button">Demonstração</button>
+    <button class="lk hide-s" data-go="produto" data-anchor="planos" type="button">Planos</button>
+    <button class="lk" id="navWiz" data-go="assistente" type="button" hidden>Meu portfólio</button>
+    <button class="btn sm" id="navCta" data-go="comecar" type="button">Começar grátis</button>
+  </div>
+</nav>
+<main id="app"></main>
+<footer class="ft"><div class="in-w">Blokko · protótipo navegável para avaliação heurística (UEMG · Design Gráfico). Nenhum pagamento é cobrado e nada é publicado de verdade.</div></footer>
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="tact" type="button" hidden>Desfazer</button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=()=>new Intl.DateTimeFormat('pt-BR',{hour:'2-digit',minute:'2-digit'}).format(new Date());
+const BLANK={plano:'',conta:{nome:'',email:''},pago:false,nome:'',prof:'',cidade:'',bio:'',foto:'',projetos:[],email:'',whats:'',linkedin:'',insta:'',behance:'',tema:'dark',loader:true,relogio:true,cv:true,selo:true,endereco:'',publicado:false,step:0,salvo:''};
+let S;
+try{S=Object.assign({},BLANK,JSON.parse(localStorage.getItem('blokko-proto')||'{}'))}catch(e){S=Object.assign({},BLANK)}
+function save(){S.salvo=now();try{localStorage.setItem('blokko-proto',JSON.stringify(S))}catch(e){}const el=$('#saved');if(el)el.textContent='Salvo automaticamente às '+S.salvo}
+const full=()=>S.plano==='completa';
+
+let tt,undoFn=null;
+function toast(m,undo){$('#tmsg').textContent=m;const b=$('#tact');undoFn=undo||null;b.hidden=!undo;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('on'),undo?6000:3000)}
+$('#tact').addEventListener('click',()=>{if(undoFn)undoFn();$('#toast').classList.remove('on')});
+
+/* ---------- prévia do portfólio montado ---------- */
+function preview(){
+  const p=S.projetos[0];const nm=S.nome.trim()||'Seu nome';
+  const cards=[`<div class="mc w">${p&&p.img?`<img src="${p.img}" alt="">`:'<div class="ph0">＋</div>'}<span>Portfólio ↗</span></div>`,
+   `<div class="mc">${S.foto?`<img src="${S.foto}" alt="">`:`<div class="ph0">${esc(nm.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase())}</div>`}</div>`];
+  if(full())cards.push('<div class="mc"><span>Sobre mim ↗</span></div>','<div class="mc"><span>Currículo ↗</span></div>');
+  cards.push(`<div class="mc"${full()?'':' style="grid-column:span 1"'}><span>Contato ↗</span></div>`);
+  const city=S.cidade.trim()||'Sua cidade';
+  return `<div class="ms ${S.tema==='light'?'light':'dark'}"><div class="mt"><span>${esc(nm.split(' ')[0])}</span><span>${full()&&S.relogio?esc(city)+' • '+now():''}</span></div>
+  <div class="mn">${esc(nm)}</div><div class="mg">${cards.join('')}</div>
+  <div class="mf">© 2026 ${esc(nm)}${S.prof?', '+esc(S.prof):''}</div>${!full()?'<div class="seal">Feito com Blokko</div>':''}</div>`;
+}
+function refreshPrev(){const m=$('#mini');if(m)m.innerHTML=preview()}
+
+
+/* ---------- topo: portfólio de exemplo montado bloco por bloco ---------- */
+const PEOPLE=[{n:'Júlia Andrade',p:'Designer gráfica',c:'Belo Horizonte',t:'dark',ini:'JA',ic:'#3D63FF',a:['#3D63FF','#ffffff','#0b0c10'],b:['#E9E4DA','#111111','#3D63FF']},
+ {n:'Caio Mendes',p:'Designer em transição',c:'Recife',t:'light',ini:'CM',ic:'#111111',a:['#111111','#F2F2EF','#3D63FF'],b:['#D9DEE8','#3D63FF','#111111']}];
+function art([bg,f1,f2],k){return k?`<svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="120" fill="${bg}"/><rect x="16" y="12" width="58" height="62" fill="${f1}"/><circle cx="150" cy="44" r="30" fill="${f2}"/></svg>`
+ :`<svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="120" fill="${bg}"/><circle cx="146" cy="54" r="40" fill="${f1}"/><rect x="20" y="18" width="78" height="22" fill="${f2}"/></svg>`}
+let heroTok=0;
+function hero(){const sp=$('#sp');if(!sp)return;const tok=++heroTok;
+ const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const chips=[...document.querySelectorAll('.chips span')];const chip=i=>chips.forEach((c,k)=>c.classList.toggle('on',k===i));
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const alive=()=>tok===heroTok&&document.body.contains(sp);
+ let visible=true;const io=new IntersectionObserver(es=>{visible=es[0].isIntersecting});io.observe(sp);
+ const paint=p=>{sp.classList.toggle('light',p.t==='light');
+  sp.innerHTML=`<div class="scr"><div class="top"><span>${p.n.split(' ')[0]}</span><span>${p.c} • ${now()}</span></div>
+  <div class="nm"><span class="tn"></span><i class="car"></i></div><div class="pf"></div>
+  <div class="g"><div class="blk w art">${art(p.a,0)}<span>Portfólio ↗</span></div><div class="blk"><div class="ini" style="background:${p.ic}"><svg viewBox="0 0 48 48" aria-label="Espaço da foto"><circle cx="24" cy="18" r="8.5" fill="#fff"/><path d="M7.5 42c1.8-9.2 8.2-14 16.5-14s14.7 4.8 16.5 14z" fill="#fff"/></svg></div></div><div class="blk"><span>Sobre mim ↗</span></div><div class="blk"><span>Currículo ↗</span></div><div class="blk"><span>Contato ↗</span></div></div></div>`};
+ if(rm){sp.classList.remove('pre');paint(PEOPLE[0]);sp.querySelector('.tn').textContent=PEOPLE[0].n;sp.querySelector('.pf').textContent=PEOPLE[0].p;sp.querySelector('.car').remove();sp.querySelectorAll('.blk').forEach(b=>b.classList.add('vis'));io.disconnect();return}
+ (async()=>{let i=0;
+  while(alive()){const p=PEOPLE[i%2];sp.classList.add('pre');if(i)chip(3);paint(p);await wait(i?700:400);if(!alive())break;
+   chip(0);const tn=sp.querySelector('.tn');for(const ch of p.n){if(!alive())break;tn.textContent+=ch;await wait(55)}
+   if(!alive())break;sp.querySelector('.pf').textContent=p.p;
+   const bl=[...sp.querySelectorAll('.blk')];
+   for(const [k,c] of [[0,2],[1,1],[2,-1],[3,-1],[4,-1]]){if(!alive())break;if(c>=0)chip(c);bl[k].classList.add('vis');await wait(c>=0?520:150)}
+   chip(-1);await wait(2800);
+   while(alive()&&(!visible||document.hidden))await wait(300);
+   if(!alive())break;bl.forEach(b=>b.classList.remove('vis'));await wait(420);i++}
+  io.disconnect()})();}
+/* ---------- telas ---------- */
+const V={};
+V.produto=()=>`<section class="band"><div class="in-w hero view">
+ <div>
+  <h1 class="h1">Um portfólio à&nbsp;sua altura, no&nbsp;ar em uma hora.</h1>
+  <p class="lead">Seja o primeiro ou um novo, o Blokko entrega um portfólio pronto, montado em blocos. Você troca textos, foto e projetos e publica no Framer, sem programar.</p>
+  <div class="row"><button class="btn" data-go="comecar" type="button">Começar grátis</button><button class="btn sec" data-go="demo" type="button">Ver um portfólio pronto</button></div>
+  <p class="mute" style="font-size:14px;margin-top:16px">Grátis para sempre. A versão completa custa R$ 49, uma vez só.</p></div>
+ <div class="stage" aria-label="Exemplo: um portfólio sendo montado bloco por bloco">
+  <div class="sp" id="sp"></div>
+  <small>Exemplo de portfólio montado no Blokko</small>
+ </div>
+</div></section>
+<section class="band" style="background:var(--bg2)"><div class="in-w"><h2 class="h2">Do cadastro ao link, em quatro passos</h2><p class="mute" style="margin:0">Você vê o site mudar enquanto preenche, antes de publicar qualquer coisa.</p>
+<ol class="rail">${[['Escolha a versão','Comece grátis. Se quiser as páginas Sobre e Currículo e as animações, leve a completa.'],['Preencha o assistente','Nome, foto, projetos e contato, em cinco telas curtas. A prévia ao lado mostra o resultado na hora.'],['Publique','Escolha o endereço do site. O Blokko confere se falta algo e publica no Framer.'],['Divulgue','Copie o link e um texto pronto para o LinkedIn e o Instagram.']].map((s,i)=>`<li><b class="n">${i+1}</b><h3>${s[0]}</h3><p>${s[1]}</p></li>`).join('')}</ol></div></section>
+<section class="band"><div class="in-w need">
+ <div><h2 class="h2">Separe três coisas antes de começar</h2><p class="mute" style="margin:0;max-width:40ch">Com isso em mãos, o resto é preencher. Tudo pode ser trocado depois, quantas vezes quiser.</p></div>
+ <ul>
+  <li><svg viewBox="0 0 44 44" fill="none" stroke="#8FA4FF" stroke-width="2" aria-hidden="true"><rect x="5" y="9" width="34" height="26" rx="5"/><circle cx="22" cy="22" r="7"/><path d="M15 9l3-4h8l3 4"/></svg><div><b>Uma foto sua</b><span>Rosto bem iluminado e fundo simples. Opcional: sem foto, o site mostra suas iniciais.</span></div></li>
+  <li><svg viewBox="0 0 44 44" fill="none" stroke="#8FA4FF" stroke-width="2" aria-hidden="true"><rect x="5" y="5" width="15" height="15" rx="3"/><rect x="24" y="5" width="15" height="15" rx="3"/><rect x="5" y="24" width="15" height="15" rx="3"/><rect x="24" y="24" width="15" height="15" rx="3" fill="#3D63FF" stroke="#3D63FF"/></svg><div><b>De 1 a 6 projetos</b><span>Uma imagem de capa, um título e o ano de cada um. Trabalhos da faculdade e projetos pessoais valem.</span></div></li>
+  <li><svg viewBox="0 0 44 44" fill="none" stroke="#8FA4FF" stroke-width="2" aria-hidden="true"><rect x="5" y="10" width="34" height="24" rx="5"/><path d="M6 13l16 12 16-12"/></svg><div><b>Um jeito de falar com você</b><span>E-mail ou WhatsApp. LinkedIn, Instagram e Behance entram se você quiser.</span></div></li>
+ </ul>
+</div></section>
+<section class="band" id="planos" style="background:var(--bg2)"><div class="in-w"><h2 class="h2">Escolha sua versão</h2><p class="mute" style="margin:0">Comece grátis e mude para a completa quando quiser, sem perder nada do que preencheu.</p>
+<div class="plans">
+ <div class="plan g"><h3 class="sr">Versão grátis</h3><div class="pr" style="margin-top:0">Grátis</div><div class="mute">para sempre</div><p class="mute" style="margin:14px 0 0;font-size:15px">Para colocar o portfólio no ar hoje.</p><ul>
+  <li>Início em blocos com seu nome e sua foto</li><li>Até 6 projetos com capa</li><li>Contato por e-mail e WhatsApp</li><li>Versão para celular</li><li>Selo "Feito com Blokko" no rodapé</li><li class="no">Páginas Sobre e Currículo com PDF</li><li class="no">Tela de carregamento e relógio da cidade</li><li class="no">Guia em vídeo em português</li></ul>
+  <button class="btn sec" data-go="comecar" data-plano="gratis" type="button">Começar grátis</button></div>
+ <div class="plan hi"><h3>Completa</h3><p class="mute" style="margin:6px 0 0;font-size:15px">Para mostrar quem você é, além dos projetos.</p><div class="pr">R$ 49</div><div class="mute">pagamento único</div><ul>
+  <li>Tudo da versão grátis</li><li>Páginas Sobre e Currículo com PDF</li><li>Formulário de contato</li><li>Tela de carregamento, blocos animados e relógio da cidade</li><li>Sem o selo "Feito com Blokko"</li><li>Guia em vídeo em português</li></ul>
+  <button class="btn" data-go="comecar" data-plano="completa" type="button">Quero a completa</button></div>
+</div></div></section>
+<section class="band faq"><div class="in-w" style="max-width:860px"><h2 class="h2" style="margin-bottom:18px">Perguntas frequentes</h2>
+ <details><summary>Preciso saber programar?</summary><p>Não. Você preenche o assistente e o Blokko monta o site no Framer.</p></details>
+ <details><summary>Preciso de uma conta no Framer?</summary><p>Sim, uma conta gratuita. Na hora de publicar, o Blokko pede para você entrar no Framer e cuida do resto. Neste protótipo, essa etapa é simulada.</p></details>
+ <details><summary>Quanto custa manter o site no ar?</summary><p>Nada, no endereço gratuito do Framer (seunome.framer.website). Para usar um domínio próprio, como seunome.com, o Framer cobra um plano de site.</p></details>
+ <details><summary>Posso mudar textos e projetos depois?</summary><p>Sim. Volte ao assistente quando quiser, edite e publique de novo. O endereço continua o mesmo.</p></details>
+ <details><summary>Posso trocar da versão grátis para a completa?</summary><p>Sim, a qualquer momento, sem perder o que você já preencheu.</p></details>
+</div></section>
+<section class="band cta-end" style="background:var(--bg2)"><div class="in-w"><h2 class="h2">Monte o seu agora.</h2><p>A versão grátis já põe seu portfólio no ar, com seu nome, sua foto e seus projetos.</p><button class="btn" data-go="comecar" type="button">Começar grátis</button></div></section>`;
+
+V.demo=()=>`<section class="band"><div class="in-w view"><div class="hero" style="align-items:start">
+ <div><h1 class="h2">Navegue num portfólio pronto.</h1>
+ <p class="lead">Este é o portfólio de Bernardo Costa, designer gráfico em Belo Horizonte, montado na versão completa. Toque nos blocos como faria no celular: cada um abre uma página.</p>
+ <ul class="chk" style="max-width:460px">${['Início em blocos com foto e projetos','Página de projeto com galeria','Sobre e Currículo com PDF (versão completa)','Formulário de contato que confirma o envio'].map(t=>`<li><span class="d y">✓</span><span>${t}</span></li>`).join('')}</ul>
+ <div class="row"><button class="btn" data-go="comecar" type="button">Quero montar o meu</button><button class="btn sec" data-go="produto" data-anchor="planos" type="button">Comparar versões</button></div></div>
+ <div><div class="phone" style="width:min(340px,100%)"><iframe src="demo.html#inicio" title="Portfólio de demonstração navegável"></iframe></div><p class="mute" style="text-align:center;font-size:13px;margin-top:10px">A demonstração rola e responde ao toque.</p></div>
+</div></div></section>`;
+
+V.comecar=()=>{const pl=S.plano||'gratis';return `<section class="band"><div class="wrapf view">
+ <div class="crumbs"><span class="on">1. Versão e conta</span><span>2. Personalizar</span><span>3. Publicar</span></div>
+ <h1 class="h2">Crie sua conta</h1><p class="mute" style="margin:0 0 24px">Leva menos de um minuto. Você pode mudar de versão depois.</p>
+ <form id="fCad" novalidate>
+ <fieldset style="border:0;padding:0;margin:0 0 22px"><legend class="lbl">Versão</legend><div class="choice">
+  <label class="opt"><input type="radio" name="plano" value="gratis" ${pl==='gratis'?'checked':''}><b>Grátis</b><small>Início, projetos e contato, com o selo do Blokko</small></label>
+  <label class="opt"><input type="radio" name="plano" value="completa" ${pl==='completa'?'checked':''}><b>Completa</b><small>R$ 49 · pagamento único · tudo liberado</small></label></div></fieldset>
+ <div class="f"><label for="cNome">Seu nome</label><input class="in" id="cNome" autocomplete="name" value="${esc(S.conta.nome)}" placeholder="Ex.: Júlia Andrade"><div class="err" id="e-cNome">Informe seu nome.</div></div>
+ <div class="f"><label for="cEmail">E-mail</label><input class="in" id="cEmail" type="email" inputmode="email" autocomplete="email" value="${esc(S.conta.email)}" placeholder="voce@email.com"><div class="hint">Enviamos o acesso e o recibo para este e-mail.</div><div class="err" id="e-cEmail">Informe um e-mail válido, como nome@exemplo.com.</div></div>
+ <div id="payBox"></div>
+ <button class="btn" id="cGo" type="submit" style="width:100%;margin-top:8px">Continuar</button>
+ </form></div></section>`};
+
+function payBox(){const b=$('#payBox');if(!b)return;const c=document.querySelector('[name=plano]:checked').value==='completa';
+ $('#cGo').textContent=c?'Pagar R$ 49 e continuar':'Continuar grátis';
+ b.innerHTML=!c?'':`<fieldset style="border:0;padding:0;margin:6px 0 18px"><legend class="lbl">Pagamento · R$ 49</legend><div class="choice" style="margin-bottom:14px">
+  <label class="opt"><input type="radio" name="pg" value="pix" checked><b>Pix</b><small>Pelo app do seu banco</small></label>
+  <label class="opt"><input type="radio" name="pg" value="cartao"><b>Cartão de crédito</b><small>À vista</small></label></div><div id="pgBox"></div></fieldset>`;
+ if(c)pgBox();}
+function pgBox(){const pix=document.querySelector('[name=pg]:checked').value==='pix';
+ $('#pgBox').innerHTML=pix?`<div class="pix"><svg class="qr" viewBox="0 0 21 21" shape-rendering="crispEdges">${qr()}</svg><div><b>Escaneie com o app do seu banco</b><p class="mute" style="margin:6px 0 12px;font-size:14px">Ou copie o código Pix. Depois de pagar, clique em “Pagar R$ 49 e continuar”.</p><button class="btn sec sm" id="cpPix" type="button">Copiar código Pix</button></div></div>`
+ :`<div class="f"><label for="cc">Número do cartão</label><input class="in" id="cc" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000" maxlength="19"><div class="err" id="e-cc">Confira o número do cartão (16 dígitos).</div></div>
+  <div class="two"><div class="f"><label for="cv">Validade</label><input class="in" id="cv" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA" maxlength="5"><div class="err" id="e-cv">Use o formato MM/AA.</div></div>
+  <div class="f"><label for="cs">CVV</label><input class="in" id="cs" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4"><div class="err" id="e-cs">3 ou 4 dígitos.</div></div></div>`;}
+function qr(){let r='',x=7;const fd=(i,j)=>[[0,0],[0,14],[14,0]].some(([a,b])=>i>=a&&i<a+7&&j>=b&&j<b+7);const fv=(i,j)=>{const a=i<7?0:14,b=j<7?0:14;const y=i-a,z=j-b;return y==0||y==6||z==0||z==6||(y>1&&y<5&&z>1&&z<5)};for(let i=0;i<21;i++)for(let j=0;j<21;j++){x=(x*1103515245+12345)&0x7fffffff;if(fd(i,j)?fv(i,j):(x>>9)&1)r+=`<rect x="${j}" y="${i}" width="1" height="1"/>`}return r}
+
+const STEPS=['Sobre você','Foto','Projetos','Contato','Aparência'];
+V.assistente=()=>`<section class="band" style="padding-top:28px"><div class="in-w view">
+ <div class="crumbs"><span class="done">1. Versão e conta</span><span class="on">2. Personalizar</span><span>3. Publicar</span></div>
+ <div class="wiz"><div>
+  <div class="row" style="justify-content:space-between"><h1 class="h2" style="margin:0">Monte seu portfólio</h1><span class="saved" id="saved">${S.salvo?'Salvo automaticamente às '+S.salvo:'Suas respostas são salvas automaticamente'}</span></div>
+  <div class="stepper" role="tablist">${STEPS.map((s,i)=>`<button class="stp ${i===S.step?'on':''} ${i<S.step||stepOk(i)&&i!==S.step?'done':''}" data-step="${i}" type="button" role="tab" aria-selected="${i===S.step}">${i+1}. ${s}</button>`).join('')}</div>
+  <div class="pane" id="pane"></div>
+  <div class="navb"><button class="btn sec" id="wBack" type="button">${S.step?'Voltar':'Voltar à conta'}</button>
+  <div class="row"><button class="btn sec mtoggle" id="mtog" type="button">Ver prévia</button><button class="btn" id="wNext" type="button">${S.step===4?'Revisar e publicar':'Próximo'}</button></div></div>
+ </div>
+ <aside class="prev" id="prev"><div class="cap"><span>Prévia ao vivo · celular</span><span>${full()?'Completa':'Grátis'}</span></div><div class="mini" id="mini">${preview()}</div></aside>
+ </div></div></section>`;
+
+function stepOk(i){return [S.nome.trim()&&S.prof.trim(),!!S.foto,S.projetos.length>0,!!(S.email.trim()||S.whats.trim()),false][i]}
+
+function pane(){const p=$('#pane');const st=S.step;
+ if(st===0)p.innerHTML=`<div class="f"><label for="wNome">Nome que aparece no site</label><input class="in" id="wNome" data-k="nome" value="${esc(S.nome)}" placeholder="Ex.: Júlia Andrade" autocomplete="name"><div class="err" id="e-wNome">O nome aparece no topo do site. Preencha para continuar.</div></div>
+  <div class="f"><label for="wProf">O que você faz</label><input class="in" id="wProf" data-k="prof" value="${esc(S.prof)}" placeholder="Ex.: Designer gráfico"><div class="err" id="e-wProf">Diga em poucas palavras o que você faz.</div></div>
+  <div class="f"><label for="wCid">Cidade</label><input class="in" id="wCid" data-k="cidade" value="${esc(S.cidade)}" placeholder="Ex.: Belo Horizonte"><div class="hint">${full()?'Aparece ao lado do relógio, no topo do site.':'Aparece no rodapé.'}</div></div>
+  <div class="f"><label for="wBio">Uma frase sobre você <span class="mute" style="font-weight:400">(opcional)</span></label><textarea class="in" id="wBio" data-k="bio" maxlength="220" placeholder="Ex.: Estudante de design gráfico em busca do primeiro estágio, com foco em identidade e redes sociais.">${esc(S.bio)}</textarea><div class="hint"><span id="bioN">${S.bio.length}</span>/220 caracteres</div></div>`;
+ if(st===1)p.innerHTML=`<label class="drop" for="wFoto">${S.foto?`<img src="${S.foto}" alt="Sua foto">`:''}<b>${S.foto?'Trocar foto':'Envie uma foto sua'}</b><div class="hint">JPG ou PNG. Rosto bem iluminado e fundo simples funcionam melhor.</div></label><input type="file" id="wFoto" accept="image/png,image/jpeg,image/webp" hidden>
+  <div class="err" id="e-foto">Esse arquivo não é uma imagem. Envie JPG ou PNG.</div>
+  <div class="row" style="margin-top:14px">${S.foto?'<button class="btn sec sm" id="rmFoto" type="button">Remover foto</button>':''}<button class="lnk" id="skipFoto" type="button">Pular por enquanto</button></div>
+  <p class="note">Sem foto, o card mostra suas iniciais. Você pode enviar depois.</p>`;
+ if(st===2)p.innerHTML=`<p class="mute" style="margin-top:0">Adicione de 1 a 6 projetos. O primeiro vira a capa do card Portfólio. ${full()?'':'<br>Na versão grátis, cada projeto tem capa, título e ano.'}</p>
+  <div id="pjList">${S.projetos.map((q,i)=>`<div class="pj"><div class="th" style="${q.img?`background-image:url(${q.img})`:''}">${q.img?'':'sem capa'}</div><div><b>${esc(q.t)}</b><i>${esc(q.a)}${i===0?' · capa do card':''}</i></div><div class="row" style="gap:6px">${i?`<button class="icb" data-up="${i}" type="button" aria-label="Subir ${esc(q.t)}">↑</button>`:''}<button class="icb" data-rm="${i}" type="button" aria-label="Remover ${esc(q.t)}">✕</button></div></div>`).join('')||'<p class="note" style="margin-top:0">Nenhum projeto ainda.</p>'}</div>
+  ${S.projetos.length<6?`<div class="addp"><b style="font-weight:500">Novo projeto</b><div class="two" style="margin-top:12px"><div class="f" style="margin:0"><label for="pT">Título</label><input class="in" id="pT" placeholder="Ex.: Identidade da Padaria Sol"><div class="err" id="e-pT">Dê um título ao projeto.</div></div><div class="f" style="margin:0"><label for="pA">Ano</label><input class="in" id="pA" inputmode="numeric" maxlength="4" placeholder="2026"><div class="err" id="e-pA">Ano com 4 dígitos.</div></div></div>
+   <div class="row" style="margin-top:12px"><label class="btn sec sm" for="pI" id="pIl">Escolher capa</label><input type="file" id="pI" accept="image/png,image/jpeg,image/webp" hidden><span class="hint" id="pIn" style="margin:0">Opcional</span><button class="btn sm" id="pAdd" type="button" style="margin-left:auto">Adicionar projeto</button></div></div>`:'<p class="note">Limite de 6 projetos. Remova um para adicionar outro.</p>'}
+  <div class="err" id="e-pj">Adicione pelo menos um projeto para continuar.</div>`;
+ if(st===3)p.innerHTML=`<p class="mute" style="margin-top:0">Preencha pelo menos um contato direto (e-mail ou WhatsApp). Redes são opcionais.</p>
+  ${[['email','E-mail','voce@email.com','email'],['whats','WhatsApp','(31) 9 0000-0000','tel'],['linkedin','LinkedIn','linkedin.com/in/seunome','url'],['insta','Instagram','@seunome','text'],['behance','Behance','behance.net/seunome','url']].map(([k,l,ph,t])=>`<div class="f"><label for="w-${k}">${l}</label><input class="in" id="w-${k}" data-k="${k}" type="${t==='url'?'text':t}" value="${esc(S[k])}" placeholder="${ph}"><div class="err" id="e-w-${k}"></div></div>`).join('')}
+  <div class="err" id="e-ct">Informe um e-mail ou WhatsApp para os recrutadores falarem com você.</div>`;
+ if(st===4)p.innerHTML=`<span class="lbl">Tema</span><div class="choice" style="margin-bottom:18px"><label class="opt"><input type="radio" name="tema" value="dark" ${S.tema!=='light'?'checked':''}><b>Escuro</b><small>Fundo preto, como na demonstração</small></label><label class="opt"><input type="radio" name="tema" value="light" ${S.tema==='light'?'checked':''}><b>Claro</b><small>Fundo cinza-claro, cards brancos</small></label></div>
+  ${[['loader','Tela de carregamento com seu nome','Toca uma vez, por 1,5 s, e pode ser pulada'],['relogio','Relógio da cidade no topo','Mostra a hora local ao lado da cidade'],['cv','Páginas Sobre e Currículo com PDF','Cards "Sobre mim" e "Currículo" no início']].map(([k,t,s])=>`<label class="tg"><span>${t}${!full()?'<span class="lock">Completa</span>':''}<small>${s}</small></span><input type="checkbox" class="sw" data-sw="${k}" ${full()&&S[k]?'checked':''} ${full()?'':'disabled'} aria-label="${t}"></label>`).join('')}
+  ${full()?'':'<div class="box" style="margin-top:16px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>Libere estas opções e tire o selo "Feito com Blokko" com a versão completa, sem perder o que já preencheu.</span><button class="btn sm" id="upg" type="button">Mudar para a completa · R$ 49</button></div>'}`;
+ bindPane();}
+
+function bindPane(){
+ document.querySelectorAll('#pane [data-k]').forEach(el=>el.addEventListener('input',()=>{S[el.dataset.k]=el.value;el.classList.remove('bad');const e=$('#e-'+el.id);if(e)e.classList.remove('on');if(el.id==='wBio')$('#bioN').textContent=el.value.length;save();refreshPrev()}));
+ const ft=$('#wFoto');if(ft)ft.addEventListener('change',()=>readImg(ft.files[0],400,d=>{S.foto=d;save();pane();refreshPrev();toast('Foto atualizada.')},()=>$('#e-foto').classList.add('on')));
+ const rf=$('#rmFoto');if(rf)rf.addEventListener('click',()=>{const old=S.foto;S.foto='';save();pane();refreshPrev();toast('Foto removida.',()=>{S.foto=old;save();pane();refreshPrev()})});
+ const sk=$('#skipFoto');if(sk)sk.addEventListener('click',()=>goStep(2));
+ let pimg='';const pi=$('#pI');if(pi)pi.addEventListener('change',()=>readImg(pi.files[0],520,d=>{pimg=d;$('#pIn').textContent=pi.files[0].name;$('#pIl').textContent='Trocar capa'},()=>{$('#pIn').textContent='Arquivo inválido: envie JPG ou PNG.'}));
+ const pa=$('#pAdd');if(pa)pa.addEventListener('click',()=>{const t=$('#pT'),a=$('#pA');const bt=!t.value.trim(),ba=a.value&&!/^(19|20)\d\d$/.test(a.value);
+  t.classList.toggle('bad',bt);$('#e-pT').classList.toggle('on',bt);a.classList.toggle('bad',!!ba);$('#e-pA').classList.toggle('on',!!ba);if(bt||ba){(bt?t:a).focus();return}
+  S.projetos.push({t:t.value.trim(),a:a.value||String(new Date().getFullYear()),img:pimg});save();pane();refreshPrev();toast('Projeto adicionado.');const nt=$('#pT');if(nt)nt.focus()});
+ document.querySelectorAll('[data-rm]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.rm;const old=S.projetos.splice(i,1)[0];save();pane();refreshPrev();toast(`“${old.t}” removido.`,()=>{S.projetos.splice(i,0,old);save();pane();refreshPrev()})}));
+ document.querySelectorAll('[data-up]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.up;[S.projetos[i-1],S.projetos[i]]=[S.projetos[i],S.projetos[i-1]];save();pane();refreshPrev()}));
+ document.querySelectorAll('[name=tema]').forEach(r=>r.addEventListener('change',()=>{S.tema=r.value;save();refreshPrev()}));
+ document.querySelectorAll('[data-sw]').forEach(c=>c.addEventListener('change',()=>{S[c.dataset.sw]=c.checked;save();refreshPrev()}));
+ const up=$('#upg');if(up)up.addEventListener('click',()=>{S.plano='completa';S.pago=false;save();go('comecar');setTimeout(()=>payBox(),0)});
+}
+function readImg(file,max,ok,bad){if(!file||!/^image\//.test(file.type)){bad();return}const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.82))};im.onerror=bad;im.src=r.result};r.readAsDataURL(file)}
+
+function validStep(){const st=S.step;
+ if(st===0){const n=$('#wNome'),p=$('#wProf');const bn=!S.nome.trim(),bp=!S.prof.trim();n.classList.toggle('bad',bn);$('#e-wNome').classList.toggle('on',bn);p.classList.toggle('bad',bp);$('#e-wProf').classList.toggle('on',bp);if(bn||bp){(bn?n:p).focus();return false}}
+ if(st===2&&!S.projetos.length){$('#e-pj').classList.add('on');const t=$('#pT');if(t)t.focus();return false}
+ if(st===3){let ok=true;const em=$('#w-email');const bm=S.email.trim()&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(S.email.trim());if(bm){em.classList.add('bad');const e=$('#e-w-email');e.textContent='E-mail incompleto. Exemplo: nome@exemplo.com.';e.classList.add('on');em.focus();ok=false}
+  const w=$('#w-whats');const bw=S.whats.trim()&&S.whats.replace(/\D/g,'').length<10;if(bw){w.classList.add('bad');const e=$('#e-w-whats');e.textContent='Inclua o DDD: (31) 9 0000-0000.';e.classList.add('on');if(ok)w.focus();ok=false}
+  if(!S.email.trim()&&!S.whats.trim()){$('#e-ct').classList.add('on');em.focus();ok=false}return ok}
+ return true}
+function goStep(i){S.step=i;save();go('assistente')}
+
+V.publicar=()=>{const miss=[[S.nome.trim(),'Nome e o que você faz',0,'n'],[S.foto,'Foto (opcional, mas recomendada)',1,'w'],[S.projetos.length,`${S.projetos.length||'Nenhum'} projeto${S.projetos.length===1?'':'s'}`,2,'n'],[S.email.trim()||S.whats.trim(),'Contato direto',3,'n']];
+ const sug=(S.nome||'seunome').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,24);
+ if(!S.endereco)S.endereco=sug;
+ return `<section class="band"><div class="wrapf view">
+ <div class="crumbs"><span class="done">1. Versão e conta</span><span class="done">2. Personalizar</span><span class="on">3. Publicar</span></div>
+ <h1 class="h2">Revise e publique</h1><p class="mute" style="margin:0 0 20px">Confira o que vai para o ar. Você pode editar e publicar de novo quando quiser.</p>
+ <ul class="chk">${miss.map(([ok,t,st,lv])=>`<li><span class="d ${ok?'y':lv}">${ok?'✓':lv==='w'?'!':'✕'}</span><span>${t}</span><button class="lnk" data-edit="${st}" type="button">${ok?'Editar':'Resolver'}</button></li>`).join('')}</ul>
+ <div class="f"><label for="addr">Endereço do seu portfólio</label><div class="addr"><input id="addr" value="${esc(S.endereco)}" autocomplete="off" spellcheck="false" aria-describedby="addrMsg"><span>.framer.website</span></div><div class="hint" id="addrMsg"></div></div>
+ <button class="btn" id="pub" type="button" style="width:100%;margin-top:8px">Publicar portfólio</button>
+ <ol class="prog" id="prog" hidden><li>Duplicando o Blokko no Framer</li><li>Aplicando seus textos, foto e projetos</li><li>Publicando no endereço escolhido</li></ol>
+ <p class="note">Ao publicar, você entra com sua conta gratuita do Framer. Neste protótipo essa etapa é simulada e nada vai ao ar de verdade.</p></div></section>`};
+const TAKEN=['portfolio','designer','julia','bernardo','bernardocosta','admin'];
+function checkAddr(){const i=$('#addr'),m=$('#addrMsg');const v=i.value.toLowerCase().replace(/[^a-z0-9-]/g,'');if(v!==i.value)i.value=v;S.endereco=v;save();
+ if(v.length<3){m.textContent='Use pelo menos 3 letras ou números.';m.style.color='var(--bad)';return false}
+ if(TAKEN.includes(v)){m.textContent=`“${v}” já está em uso. Tente ${v}design ou ${v}-portfolio.`;m.style.color='var(--bad)';return false}
+ m.textContent=`Disponível: ${v}.framer.website`;m.style.color='var(--ok)';return true}
+
+V.publicado=()=>{if(!S.endereco)S.endereco=(S.nome||'seunome').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,24);const url=`https://${S.endereco}.framer.website`;const txt=`Meu portfólio está no ar! ${S.prof?S.prof+(S.cidade?' em '+S.cidade:'')+'. ':''}Reuni lá meus projetos favoritos. Dá uma olhada: ${url}`;
+ return `<section class="band"><div class="in-w view"><div class="hero" style="align-items:start">
+ <div><h1 class="h2">Seu portfólio está no ar.</h1><p class="mute" style="margin:6px 0 0;display:flex;gap:8px;align-items:center"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="9" fill="#3ecf8e"/><path d="M5 9.2l2.6 2.6L13 6.4" fill="none" stroke="#000" stroke-width="2"/></svg>Publicado às ${now()}</p>
+ <div class="url" style="margin:10px 0 16px">${esc(url.replace('https://',''))}</div>
+ <div class="row"><button class="btn" data-copy="${esc(url)}" type="button">Copiar link</button><button class="btn sec" data-go="assistente" type="button">Editar portfólio</button></div>
+ <h2 style="font-size:22px;margin:36px 0 10px">Divulgue</h2><div class="share" id="shareTxt">${esc(txt)}</div>
+ <div class="row" style="margin-top:10px"><button class="btn sec sm" data-copy-el="shareTxt" type="button">Copiar texto para LinkedIn e Instagram</button></div>
+ <h2 style="font-size:22px;margin:36px 0 6px">Próximos passos</h2>
+ <ul class="chk"><li><span class="d y">✓</span><span>Portfólio publicado</span></li><li><span class="d w">→</span><span>Coloque o link na bio do Instagram e no LinkedIn</span></li><li><span class="d w">→</span><span>Terminou um projeto novo? Adicione no assistente</span><button class="lnk" data-edit="2" type="button">Adicionar</button></li>${full()?'':'<li><span class="d w">→</span><span>Ganhe as páginas Sobre e Currículo com a versão completa</span><button class="lnk" id="upg2" type="button">Ver</button></li>'}</ul></div>
+ <div><div class="mini" style="max-width:340px;margin:0 auto">${preview()}</div></div></div></div></section>`};
+
+/* ---------- roteamento ---------- */
+let cur='';
+function go(name,anchor){if(!V[name])name='produto';
+ if(name==='assistente'&&!S.plano){name='comecar'}
+ if(name==='publicado'&&!S.publicado)name='publicar';
+ cur=name;app.innerHTML=V[name]();try{history.replaceState(null,'','#'+name)}catch(e){}
+ $('#navWiz').hidden=!S.plano;$('#navCta').hidden=!!S.plano;
+ if(anchor){const a=document.getElementById(anchor);if(a)a.scrollIntoView()}else window.scrollTo(0,0);
+ if(name==='produto')hero();
+ if(name==='comecar')bindCad();
+ if(name==='assistente')bindWiz();
+ if(name==='publicar')bindPub();
+ fit();const h=document.querySelector('main h1');if(h&&name!=='produto'){h.tabIndex=-1;h.focus({preventScroll:true})}}
+
+function bindCad(){payBox();const f=$('#fCad');
+ f.addEventListener('change',e=>{if(e.target.name==='plano')payBox();if(e.target.name==='pg')pgBox()});
+ f.addEventListener('input',e=>{const t=e.target;t.classList.remove('bad');const er=$('#e-'+t.id);if(er)er.classList.remove('on');
+  if(t.id==='cc')t.value=t.value.replace(/\D/g,'').slice(0,16).replace(/(\d{4})(?=\d)/g,'$1 ');
+  if(t.id==='cv')t.value=t.value.replace(/\D/g,'').slice(0,4).replace(/(\d{2})(?=\d)/,'$1/');
+  if(t.id==='cs')t.value=t.value.replace(/\D/g,'').slice(0,4)});
+ f.addEventListener('click',e=>{if(e.target.id==='cpPix'){copy('00020126580014BR.GOV.BCB.PIX-BLOKKO-PROTOTIPO-4900','Código Pix copiado.')}});
+ f.addEventListener('submit',e=>{e.preventDefault();const n=$('#cNome'),m=$('#cEmail');const bad=[];
+  const chk=(el,b)=>{el.classList.toggle('bad',b);$('#e-'+el.id).classList.toggle('on',b);if(b)bad.push(el)};
+  chk(n,!n.value.trim());chk(m,!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m.value.trim()));
+  const pl=document.querySelector('[name=plano]:checked').value;
+  if(pl==='completa'&&document.querySelector('[name=pg]:checked').value==='cartao'){const cc=$('#cc'),cv=$('#cv'),cs=$('#cs');chk(cc,cc.value.replace(/\D/g,'').length!==16);
+   const mm=cv.value.match(/^(\d\d)\/(\d\d)$/);chk(cv,!mm||+mm[1]<1||+mm[1]>12);chk(cs,!/^\d{3,4}$/.test(cs.value))}
+  if(bad.length){bad[0].focus();return}
+  const b=$('#cGo');b.disabled=true;b.textContent=pl==='completa'?'Confirmando pagamento…':'Criando conta…';
+  setTimeout(()=>{S.plano=pl;S.pago=pl==='completa';S.conta={nome:n.value.trim(),email:m.value.trim()};if(!S.nome)S.nome=S.conta.nome;if(!S.email)S.email=S.conta.email;save();
+   toast(pl==='completa'?'Pagamento aprovado. Recibo enviado para '+S.conta.email+'.':'Conta criada.');go('assistente')},900)});}
+
+function bindWiz(){pane();
+ document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>goStep(+b.dataset.step)));
+ $('#wBack').addEventListener('click',()=>S.step?goStep(S.step-1):go('comecar'));
+ $('#wNext').addEventListener('click',()=>{if(!validStep())return;if(S.step<4)goStep(S.step+1);else go('publicar')});
+ $('#mtog').addEventListener('click',()=>{const p=$('#prev');p.classList.toggle('show');$('#mtog').textContent=p.classList.contains('show')?'Ocultar prévia':'Ver prévia';if(p.classList.contains('show'))p.scrollIntoView({behavior:'smooth'})});}
+
+function bindPub(){const i=$('#addr');checkAddr();i.addEventListener('input',checkAddr);
+ $('#pub').addEventListener('click',()=>{const req=S.nome.trim()&&S.projetos.length&&(S.email.trim()||S.whats.trim());
+  if(!req){toast('Resolva os itens marcados com ✕ antes de publicar.');return}
+  if(!checkAddr()){i.focus();return}
+  const b=$('#pub');b.disabled=true;b.textContent='Publicando…';const pr=$('#prog');pr.hidden=false;const li=pr.querySelectorAll('li');
+  li.forEach((l,k)=>setTimeout(()=>l.classList.add('on'),600*(k+1)));
+  setTimeout(()=>{S.publicado=true;save();go('publicado')},600*li.length+500)});}
+
+function copy(t,msg){try{navigator.clipboard.writeText(t).then(()=>toast(msg),()=>toast('Não deu para copiar. Selecione o texto e copie manualmente.'))}catch(e){toast('Não deu para copiar. Selecione o texto e copie manualmente.')}}
+
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');
+ if(g){e.preventDefault();if(g.dataset.plano){go('comecar');const r=document.querySelector(`[name=plano][value=${g.dataset.plano}]`);if(r){r.checked=true;payBox()}return}
+  go(g.dataset.go,g.dataset.anchor);return}
+ const ed=e.target.closest('[data-edit]');if(ed){goStep(+ed.dataset.edit);return}
+ const cp=e.target.closest('[data-copy]');if(cp){copy(cp.dataset.copy,'Link copiado.');return}
+ const ce=e.target.closest('[data-copy-el]');if(ce){copy($('#'+ce.dataset.copyEl).textContent,'Texto copiado.');return}
+ if(e.target.id==='upg2'){S.plano='completa';S.pago=false;save();go('comecar');payBox()}
+});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(V[h]&&h!==cur)go(h)});
+window.addEventListener('keydown',e=>{if(e.key==='Escape')$('#toast').classList.remove('on')});
+function fit(){document.querySelectorAll('.phone iframe').forEach(f=>{const w=f.parentElement.clientWidth;f.style.transform=`scale(${w/390})`})}
+new ResizeObserver(fit).observe(document.body);
+const h0=location.hash.slice(1);go(V[h0]?h0:'produto');setTimeout(fit,50);
+}
+</script>
+</body>
+</html>
