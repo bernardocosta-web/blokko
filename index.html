@@ -89,6 +89,19 @@ html{scrollbar-color:#2a2f3d #000}
 .hero.pcmode{grid-template-columns:minmax(0,1fr)}
 .hero.pcmode .demo-frame{max-width:980px;width:100%;margin:0 auto}
 .dev-row{display:flex;justify-content:center;margin-bottom:14px}
+/* prévia do assistente no modo computador: desenhada em 560 px e reduzida */
+.mini.pc{aspect-ratio:auto;height:calc(26px + 330px*var(--mk,1) + 2px);border-radius:14px;border:1px solid #2a2f3d;box-shadow:none}
+.mini.pc::before{content:"";position:absolute;left:0;right:0;top:0;height:26px;z-index:2;background:radial-gradient(circle at 16px 13px,#3a3f4d 4px,transparent 4.5px),radial-gradient(circle at 31px 13px,#3a3f4d 4px,transparent 4.5px),radial-gradient(circle at 46px 13px,#3a3f4d 4px,transparent 4.5px),#1d1f27}
+.mini.pc .ms{inset:auto;left:0;top:26px;width:560px;height:330px;overflow:hidden;transform:scale(var(--mk,1));transform-origin:0 0;padding:14px 20px}
+.mini.pc .ms .mn{font-size:32px;margin:2px 0 10px}
+.mini.pc .ms .mg{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:118px 96px;gap:8px}
+.mini.pc .ms .mc{aspect-ratio:auto}
+.mini.pc .ms .mc.w{grid-column:2/5;grid-row:1}
+.mini.pc .ms .c-f{grid-column:1;grid-row:1}
+.mini.pc .ms .c-s{grid-column:3;grid-row:2}
+.mini.pc .ms .c-c{grid-column:1/3;grid-row:2}
+.mini.pc .ms .c-t{grid-column:4;grid-row:2}
+.mini.pc .ms .c-t.solo{grid-column:1/5}
 /* passos */
 .rail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:36px;position:relative;list-style:none;padding:0}
 .rail::before{content:"";position:absolute;left:16px;right:16px;top:16px;height:1px;background:linear-gradient(90deg,var(--blue),#2a2f3d)}
@@ -269,9 +282,9 @@ $('#tact').addEventListener('click',()=>{if(undoFn)undoFn();$('#toast').classLis
 function preview(){
   const p=S.projetos[0];const nm=S.nome.trim()||'Seu nome';
   const cards=[`<div class="mc w">${p&&p.img?`<img src="${p.img}" alt="">`:'<div class="ph0">＋</div>'}<span>Portfólio ↗</span></div>`,
-   `<div class="mc">${S.foto?`<img src="${S.foto}" alt="">`:`<div class="ph0">${esc(nm.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase())}</div>`}</div>`];
-  if(full())cards.push('<div class="mc"><span>Sobre mim ↗</span></div>','<div class="mc"><span>Currículo ↗</span></div>');
-  cards.push(`<div class="mc"${full()?'':' style="grid-column:span 1"'}><span>Contato ↗</span></div>`);
+   `<div class="mc c-f">${S.foto?`<img src="${S.foto}" alt="">`:`<div class="ph0">${esc(nm.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase())}</div>`}</div>`];
+  if(full())cards.push('<div class="mc c-s"><span>Sobre mim ↗</span></div>','<div class="mc c-c"><span>Currículo ↗</span></div>');
+  cards.push(`<div class="mc c-t${full()?'':' solo'}"><span>Contato ↗</span></div>`);
   const city=S.cidade.trim()||'Sua cidade';
   return `<div class="ms ${S.tema==='light'?'light':'dark'}"><div class="mt"><span>${esc(nm.split(' ')[0])}</span><span>${full()&&S.relogio?esc(city)+' • '+now():''}</span></div>
   <div class="mn">${esc(nm)}</div><div class="mg">${cards.join('')}</div>
@@ -407,7 +420,7 @@ V.assistente=()=>`<section class="band" style="padding-top:28px"><div class="in-
   <div class="navb"><button class="btn sec" id="wBack" type="button">${S.step?'Voltar':'Voltar à conta'}</button>
   <div class="row"><button class="btn sec mtoggle" id="mtog" type="button">Ver prévia</button><button class="btn" id="wNext" type="button">${S.step===4?'Revisar e publicar':'Próximo'}</button></div></div>
  </div>
- <aside class="prev" id="prev"><div class="cap"><span>Prévia ao vivo · celular</span><span>${full()?'Completa':'Grátis'}</span></div><div class="mini" id="mini">${preview()}</div></aside>
+ <aside class="prev" id="prev"><div class="cap"><span>Prévia ao vivo · versão ${full()?'completa':'grátis'}</span></div><div class="dev-row" style="justify-content:flex-start">${DEVS}</div><div class="mini" id="mini">${preview()}</div></aside>
  </div></div></section>`;
 
 function stepOk(i){return [S.nome.trim()&&S.prof.trim(),!!S.foto,S.projetos.length>0,!!(S.email.trim()||S.whats.trim()),false][i]}
@@ -552,10 +565,11 @@ document.addEventListener('click',e=>{
 });
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(V[h]&&h!==cur)go(h)});
 window.addEventListener('keydown',e=>{if(e.key==='Escape')$('#toast').classList.remove('on')});
-function fit(){const sp=$('#sp');if(sp)sp.style.setProperty('--k',sp.classList.contains('pc')?Math.min(1,sp.clientWidth/560):1);document.querySelectorAll('.phone iframe,.browser iframe').forEach(f=>{const base=f.parentElement.classList.contains('browser')?1440:390;f.style.transform=`scale(${f.parentElement.clientWidth/base})`})}
+function fit(){const mi=$('#mini');if(mi)mi.style.setProperty('--mk',mi.classList.contains('pc')?Math.min(1,mi.clientWidth/560):1);const sp=$('#sp');if(sp)sp.style.setProperty('--k',sp.classList.contains('pc')?Math.min(1,sp.clientWidth/560):1);document.querySelectorAll('.phone iframe,.browser iframe').forEach(f=>{const base=f.parentElement.classList.contains('browser')?1440:390;f.style.transform=`scale(${f.parentElement.clientWidth/base})`})}
 let DEV='pc';
 function applyDev(){document.querySelectorAll('[data-dev]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dev===DEV)));
  const sp=$('#sp');if(sp)sp.classList.toggle('pc',DEV==='pc');
+ const mi=$('#mini');if(mi)mi.classList.toggle('pc',DEV==='pc');
  const df=$('#dframe');if(df){df.className=DEV==='pc'?'browser':'phone';df.style.width=DEV==='pc'?'':'min(340px,100%)';const dh=$('#demoHero');if(dh)dh.classList.toggle('pcmode',DEV==='pc')}
  fit()}
 new ResizeObserver(fit).observe(document.body);
