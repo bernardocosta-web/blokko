@@ -56,7 +56,9 @@ html{scrollbar-color:#2a2f3d #000}
 .blk span{white-space:nowrap;flex:none}
 .blk.art span{background:rgba(0,0,0,.6);color:#fff;padding:3px 8px;border-radius:8px}
 .blk:not(.w).art span{font-size:10px;padding:3px 6px}
-.blk .ini{position:absolute;inset:0;display:grid;place-items:center}
+.blk .ini{position:absolute;inset:0;display:grid;place-items:center;color:#fff}
+.sp.light .blk .ini{color:#111}
+.sp.light .blk{box-shadow:inset 0 0 0 1px #e3e3df}
 .blk .ini svg{position:static;width:46%;height:auto;opacity:.95}
 .sp.pre .blk{opacity:0;transform:translateY(16px) scale(.94);clip-path:inset(18% 18% 18% 18% round 16px)}
 .sp .blk.vis{opacity:1;transform:none;clip-path:inset(0 0 0 0 round 16px)}
@@ -280,7 +282,7 @@ function refreshPrev(){const m=$('#mini');if(m)m.innerHTML=preview()}
 
 /* ---------- topo: portfólio de exemplo montado bloco por bloco ---------- */
 const PEOPLE=[{n:'Júlia Andrade',p:'Designer gráfica',c:'Belo Horizonte',t:'dark',ini:'JA',ic:'#3D63FF',a:['#3D63FF','#ffffff','#0b0c10'],b:['#E9E4DA','#111111','#3D63FF']},
- {n:'Caio Mendes',p:'Designer em transição',c:'Recife',t:'light',ini:'CM',ic:'#111111',a:['#111111','#F2F2EF','#3D63FF'],b:['#D9DEE8','#3D63FF','#111111']}];
+ {n:'Caio Mendes',p:'Designer em transição',c:'Recife',t:'light',ini:'CM',ic:'#FFFFFF',a:['#FFFFFF','#111111','#3D63FF'],b:['#D9DEE8','#3D63FF','#111111']}];
 function art([bg,f1,f2],k){return k?`<svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="120" fill="${bg}"/><rect x="16" y="12" width="58" height="62" fill="${f1}"/><circle cx="150" cy="44" r="30" fill="${f2}"/></svg>`
  :`<svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="120" fill="${bg}"/><circle cx="146" cy="54" r="40" fill="${f1}"/><rect x="22" y="46" width="74" height="22" fill="${f2}"/></svg>`}
 let heroTok=0;
@@ -293,7 +295,7 @@ function hero(){const sp=$('#sp');if(!sp)return;const tok=++heroTok;
  const paint=p=>{sp.classList.toggle('light',p.t==='light');
   sp.innerHTML=`<div class="scr"><div class="top"><span>${p.n.split(' ')[0]}</span><span>${p.c} • ${now()}</span></div>
   <div class="nm"><span class="tn"></span><i class="car"></i></div><div class="pf"></div>
-  <div class="g"><div class="blk w art">${art(p.a,0)}<span>Portfólio ↗</span></div><div class="blk"><div class="ini" style="background:${p.ic}"><svg viewBox="0 0 48 48" aria-label="Espaço da foto"><circle cx="24" cy="18" r="8.5" fill="#fff"/><path d="M7.5 42c1.8-9.2 8.2-14 16.5-14s14.7 4.8 16.5 14z" fill="#fff"/></svg></div></div><div class="blk"><span>Sobre mim ↗</span></div><div class="blk"><span>Currículo ↗</span></div><div class="blk"><span>Contato ↗</span></div></div></div>`};
+  <div class="g"><div class="blk w art">${art(p.a,0)}<span>Portfólio ↗</span></div><div class="blk"><div class="ini" style="background:${p.ic}"><svg viewBox="0 0 48 48" aria-label="Espaço da foto"><circle cx="24" cy="18" r="8.5" fill="currentColor"/><path d="M7.5 42c1.8-9.2 8.2-14 16.5-14s14.7 4.8 16.5 14z" fill="currentColor"/></svg></div></div><div class="blk"><span>Sobre mim ↗</span></div><div class="blk"><span>Currículo ↗</span></div><div class="blk"><span>Contato ↗</span></div></div></div>`};
  if(rm){sp.classList.remove('pre');paint(PEOPLE[0]);sp.querySelector('.tn').textContent=PEOPLE[0].n;sp.querySelector('.pf').textContent=PEOPLE[0].p;sp.querySelector('.car').remove();sp.querySelectorAll('.blk').forEach(b=>b.classList.add('vis'));io.disconnect();return}
  (async()=>{let i=0;
   while(alive()){const p=PEOPLE[i%2];sp.classList.add('pre');if(i)chip(3);paint(p);await wait(i?700:400);if(!alive())break;
@@ -305,6 +307,13 @@ function hero(){const sp=$('#sp');if(!sp)return;const tok=++heroTok;
    while(alive()&&(!visible||document.hidden))await wait(300);
    if(!alive())break;bl.forEach(b=>b.classList.remove('vis'));await wait(420);i++}
   io.disconnect()})();}
+
+/* ---------- imagens de teste (para o teste de usabilidade) ---------- */
+const TPAL=[['#4F6D7A','#F2F2EF','#111111'],['#E9E4DA','#111111','#E4572E'],['#111111','#F2F2EF','#F5C451'],['#D9DEE8','#111111','#4F6D7A'],['#1F7A5C','#F2F2EF','#111111'],['#F2F2EF','#E4572E','#111111']];
+const svgUrl=x=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x);
+function testCover(i){const [bg,a,b]=TPAL[i%TPAL.length];return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400"><rect width="640" height="400" fill="${bg}"/><circle cx="${420-i*24}" cy="180" r="124" fill="${a}"/><rect x="${72+i*16}" y="236" width="240" height="68" fill="${b}"/></svg>`)}
+function testPhoto(){return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9AA7B8"/><stop offset="1" stop-color="#4F5A6B"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><circle cx="200" cy="158" r="70" fill="#E9ECF1"/><path d="M62 400c10-92 64-140 138-140s128 48 138 140z" fill="#E9ECF1"/></svg>`)}
+const TPROJ=[['Identidade da Padaria Sol','2026'],['Posts para o DA de Design','2025'],['Cartaz da Semana de Design','2025']];
 /* ---------- telas ---------- */
 const V={};
 V.produto=()=>`<section class="band"><div class="in-w hero view">
@@ -314,7 +323,7 @@ V.produto=()=>`<section class="band"><div class="in-w hero view">
   <div class="row"><button class="btn" data-go="comecar" type="button">Começar grátis</button><button class="btn sec" data-go="demo" type="button">Ver um portfólio pronto</button></div>
   <p class="mute" style="font-size:14px;margin-top:16px">Grátis para sempre. A versão completa custa R$ 49, uma vez só.</p></div>
  <div class="stage" aria-label="Exemplo: um portfólio sendo montado bloco por bloco">
-  <div class="devs" role="group" aria-label="Ver como"><button type="button" data-dev="cel" aria-pressed="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="2"/><path d="M7 12.5h2"/></svg>Celular</button><button type="button" data-dev="pc" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5M8 11.5V14"/></svg>Computador</button></div>
+  <div class="devs" role="group" aria-label="Ver como"><button type="button" data-dev="cel" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="2"/><path d="M7 12.5h2"/></svg>Celular</button><button type="button" data-dev="pc" aria-pressed="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5M8 11.5V14"/></svg>Computador</button></div>
   <div class="sp" id="sp"></div>
   <small>Exemplo de portfólio montado no Blokko</small>
  </div>
@@ -347,7 +356,7 @@ V.produto=()=>`<section class="band"><div class="in-w hero view">
 </div></section>
 <section class="band cta-end" style="background:var(--bg2)"><div class="in-w"><h2 class="h2">Monte o seu agora.</h2><p>A versão grátis já põe seu portfólio no ar, com seu nome, sua foto e seus projetos.</p><button class="btn" data-go="comecar" type="button">Começar grátis</button></div></section>`;
 
-const DEVS=`<div class="devs" role="group" aria-label="Ver como"><button type="button" data-dev="cel" aria-pressed="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="2"/><path d="M7 12.5h2"/></svg>Celular</button><button type="button" data-dev="pc" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5M8 11.5V14"/></svg>Computador</button></div>`;
+const DEVS=`<div class="devs" role="group" aria-label="Ver como"><button type="button" data-dev="cel" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="2"/><path d="M7 12.5h2"/></svg>Celular</button><button type="button" data-dev="pc" aria-pressed="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5M8 11.5V14"/></svg>Computador</button></div>`;
 V.meusite=()=>`<section class="band"><div class="in-w view"><div class="hero pcmode" id="demoHero" style="align-items:start">
  <div style="text-align:center;max-width:720px;margin:0 auto"><h1 class="h2">${S.publicado?'Seu portfólio no ar':'Prévia do seu portfólio'}</h1>
  <p class="lead" style="margin:12px auto 22px">É assim que recrutadores e clientes vão ver o seu site${S.endereco?`, em ${esc(S.endereco)}.framer.website`:''}. Navegue pelos blocos e troque entre celular e computador.</p>
@@ -359,7 +368,7 @@ V.demo=()=>`<section class="band"><div class="in-w view"><div class="hero" id="d
  <p class="lead">Este é o portfólio de Bernardo Costa, designer gráfico em Belo Horizonte, montado na versão completa. Toque ou clique nos blocos: cada um abre uma página. Use o seletor para ver no celular ou no computador.</p>
  <ul class="chk" style="max-width:460px">${['Início em blocos com foto e projetos','Página de projeto com galeria','Sobre e Currículo com PDF (versão completa)','Formulário de contato que confirma o envio'].map(t=>`<li><span class="d y">✓</span><span>${t}</span></li>`).join('')}</ul>
  <div class="row"><button class="btn" data-go="comecar" type="button">Quero montar o meu</button><button class="btn sec" data-go="produto" data-anchor="planos" type="button">Comparar versões</button></div></div>
- <div class="demo-frame"><div class="dev-row"><div class="devs" role="group" aria-label="Ver como"><button type="button" data-dev="cel" aria-pressed="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="2"/><path d="M7 12.5h2"/></svg>Celular</button><button type="button" data-dev="pc" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5M8 11.5V14"/></svg>Computador</button></div></div><div class="phone" id="dframe" style="width:min(340px,100%)"><iframe src="demo.html#inicio" title="Portfólio de demonstração navegável"></iframe></div><p class="mute" style="text-align:center;font-size:13px;margin-top:10px">A demonstração rola e responde ao toque e ao clique.</p></div>
+ <div class="demo-frame"><div class="dev-row"><div class="devs" role="group" aria-label="Ver como"><button type="button" data-dev="cel" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="1.5" width="8" height="13" rx="2"/><path d="M7 12.5h2"/></svg>Celular</button><button type="button" data-dev="pc" aria-pressed="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14h5M8 11.5V14"/></svg>Computador</button></div></div><div class="phone" id="dframe" style="width:min(340px,100%)"><iframe src="demo.html#inicio" title="Portfólio de demonstração navegável"></iframe></div><p class="mute" style="text-align:center;font-size:13px;margin-top:10px">A demonstração rola e responde ao toque e ao clique.</p></div>
 </div></div></section>`;
 
 V.comecar=()=>{const pl=S.plano||'gratis';return `<section class="band"><div class="wrapf view">
@@ -410,12 +419,12 @@ function pane(){const p=$('#pane');const st=S.step;
   <div class="f"><label for="wBio">Uma frase sobre você <span class="mute" style="font-weight:400">(opcional)</span></label><textarea class="in" id="wBio" data-k="bio" maxlength="220" placeholder="Ex.: Estudante de design gráfico em busca do primeiro estágio, com foco em identidade e redes sociais.">${esc(S.bio)}</textarea><div class="hint"><span id="bioN">${S.bio.length}</span>/220 caracteres</div></div>`;
  if(st===1)p.innerHTML=`<label class="drop" for="wFoto">${S.foto?`<img src="${S.foto}" alt="Sua foto">`:''}<b>${S.foto?'Trocar foto':'Envie uma foto sua'}</b><div class="hint">JPG ou PNG. Rosto bem iluminado e fundo simples funcionam melhor.</div></label><input type="file" id="wFoto" accept="image/png,image/jpeg,image/webp" hidden>
   <div class="err" id="e-foto">Esse arquivo não é uma imagem. Envie JPG ou PNG.</div>
-  <div class="row" style="margin-top:14px">${S.foto?'<button class="btn sec sm" id="rmFoto" type="button">Remover foto</button>':''}<button class="lnk" id="skipFoto" type="button">Pular por enquanto</button></div>
+  <div class="row" style="margin-top:14px">${S.foto?'<button class="btn sec sm" id="rmFoto" type="button">Remover foto</button>':''}<button class="btn sec sm" id="testFoto" type="button">Usar foto de teste</button><button class="lnk" id="skipFoto" type="button">Pular por enquanto</button></div>
   <p class="note">Sem foto, o card mostra suas iniciais. Você pode enviar depois.</p>`;
  if(st===2)p.innerHTML=`<p class="mute" style="margin-top:0">Adicione de 1 a 6 projetos. O primeiro vira a capa do card Portfólio. ${full()?'':'<br>Na versão grátis, cada projeto tem capa, título e ano.'}</p>
-  <div id="pjList">${S.projetos.map((q,i)=>`<div class="pj"><div class="th" style="${q.img?`background-image:url(${q.img})`:''}">${q.img?'':'sem capa'}</div><div><b>${esc(q.t)}</b><i>${esc(q.a)}${i===0?' · capa do card':''}</i></div><div class="row" style="gap:6px">${i?`<button class="icb" data-up="${i}" type="button" aria-label="Subir ${esc(q.t)}">↑</button>`:''}<button class="icb" data-rm="${i}" type="button" aria-label="Remover ${esc(q.t)}">✕</button></div></div>`).join('')||'<p class="note" style="margin-top:0">Nenhum projeto ainda.</p>'}</div>
+  <div id="pjList">${S.projetos.map((q,i)=>`<div class="pj"><div class="th" style="${q.img?`background-image:url(${q.img})`:''}">${q.img?'':'sem capa'}</div><div><b>${esc(q.t)}</b><i>${esc(q.a)}${i===0?' · capa do card':''}</i></div><div class="row" style="gap:6px">${i?`<button class="icb" data-up="${i}" type="button" aria-label="Subir ${esc(q.t)}">↑</button>`:''}<button class="icb" data-rm="${i}" type="button" aria-label="Remover ${esc(q.t)}">✕</button></div></div>`).join('')||'<p class="note" style="margin-top:0">Nenhum projeto ainda.</p><button class="btn sec sm" id="pFill" type="button" style="margin:10px 0 4px">Preencher com 3 projetos de teste</button>'}</div>
   ${S.projetos.length<6?`<div class="addp"><b style="font-weight:500">Novo projeto</b><div class="two" style="margin-top:12px"><div class="f" style="margin:0"><label for="pT">Título</label><input class="in" id="pT" placeholder="Ex.: Identidade da Padaria Sol"><div class="err" id="e-pT">Dê um título ao projeto.</div></div><div class="f" style="margin:0"><label for="pA">Ano</label><input class="in" id="pA" inputmode="numeric" maxlength="4" placeholder="2026"><div class="err" id="e-pA">Ano com 4 dígitos.</div></div></div>
-   <div class="row" style="margin-top:12px"><label class="btn sec sm" for="pI" id="pIl">Escolher capa</label><input type="file" id="pI" accept="image/png,image/jpeg,image/webp" hidden><span class="hint" id="pIn" style="margin:0">Opcional</span><button class="btn sm" id="pAdd" type="button" style="margin-left:auto">Adicionar projeto</button></div></div>`:'<p class="note">Limite de 6 projetos. Remova um para adicionar outro.</p>'}
+   <div class="row" style="margin-top:12px"><label class="btn sec sm" for="pI" id="pIl">Escolher capa</label><input type="file" id="pI" accept="image/png,image/jpeg,image/webp" hidden><button class="btn sec sm" id="pTest" type="button">Usar capa de teste</button><span class="hint" id="pIn" style="margin:0">Opcional</span><button class="btn sm" id="pAdd" type="button" style="margin-left:auto">Adicionar projeto</button></div></div>`:'<p class="note">Limite de 6 projetos. Remova um para adicionar outro.</p>'}
   <div class="err" id="e-pj">Adicione pelo menos um projeto para continuar.</div>`;
  if(st===3)p.innerHTML=`<p class="mute" style="margin-top:0">Preencha pelo menos um contato direto (e-mail ou WhatsApp). Redes são opcionais.</p>
   ${[['email','E-mail','voce@email.com','email'],['whats','WhatsApp','(31) 9 0000-0000','tel'],['linkedin','LinkedIn','linkedin.com/in/seunome','url'],['insta','Instagram','@seunome','text'],['behance','Behance','behance.net/seunome','url']].map(([k,l,ph,t])=>`<div class="f"><label for="w-${k}">${l}</label><input class="in" id="w-${k}" data-k="${k}" type="${t==='url'?'text':t}" value="${esc(S[k])}" placeholder="${ph}"><div class="err" id="e-w-${k}"></div></div>`).join('')}
@@ -430,7 +439,10 @@ function bindPane(){
  const ft=$('#wFoto');if(ft)ft.addEventListener('change',()=>readImg(ft.files[0],400,d=>{S.foto=d;save();pane();refreshPrev();toast('Foto atualizada.')},()=>$('#e-foto').classList.add('on')));
  const rf=$('#rmFoto');if(rf)rf.addEventListener('click',()=>{const old=S.foto;S.foto='';save();pane();refreshPrev();toast('Foto removida.',()=>{S.foto=old;save();pane();refreshPrev()})});
  const sk=$('#skipFoto');if(sk)sk.addEventListener('click',()=>goStep(2));
- let pimg='';const pi=$('#pI');if(pi)pi.addEventListener('change',()=>readImg(pi.files[0],520,d=>{pimg=d;$('#pIn').textContent=pi.files[0].name;$('#pIl').textContent='Trocar capa'},()=>{$('#pIn').textContent='Arquivo inválido: envie JPG ou PNG.'}));
+ let pimg='';
+ const tf=$('#testFoto');if(tf)tf.addEventListener('click',()=>{const old=S.foto;S.foto=testPhoto();save();pane();refreshPrev();toast('Foto de teste aplicada.',()=>{S.foto=old;save();pane();refreshPrev()})});
+ const pt=$('#pTest');if(pt)pt.addEventListener('click',()=>{pimg=testCover(S.projetos.length);$('#pIn').textContent='Capa de teste escolhida';$('#pIl').textContent='Trocar capa'});
+ const pf=$('#pFill');if(pf)pf.addEventListener('click',()=>{S.projetos=TPROJ.map(([t,a],i)=>({t,a,img:testCover(i)}));save();pane();refreshPrev();toast('3 projetos de teste adicionados.',()=>{S.projetos=[];save();pane();refreshPrev()})});const pi=$('#pI');if(pi)pi.addEventListener('change',()=>readImg(pi.files[0],520,d=>{pimg=d;$('#pIn').textContent=pi.files[0].name;$('#pIl').textContent='Trocar capa'},()=>{$('#pIn').textContent='Arquivo inválido: envie JPG ou PNG.'}));
  const pa=$('#pAdd');if(pa)pa.addEventListener('click',()=>{const t=$('#pT'),a=$('#pA');const bt=!t.value.trim(),ba=a.value&&!/^(19|20)\d\d$/.test(a.value);
   t.classList.toggle('bad',bt);$('#e-pT').classList.toggle('on',bt);a.classList.toggle('bad',!!ba);$('#e-pA').classList.toggle('on',!!ba);if(bt||ba){(bt?t:a).focus();return}
   S.projetos.push({t:t.value.trim(),a:a.value||String(new Date().getFullYear()),img:pimg});save();pane();refreshPrev();toast('Projeto adicionado.');const nt=$('#pT');if(nt)nt.focus()});
@@ -541,7 +553,7 @@ document.addEventListener('click',e=>{
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(V[h]&&h!==cur)go(h)});
 window.addEventListener('keydown',e=>{if(e.key==='Escape')$('#toast').classList.remove('on')});
 function fit(){const sp=$('#sp');if(sp)sp.style.setProperty('--k',sp.classList.contains('pc')?Math.min(1,sp.clientWidth/560):1);document.querySelectorAll('.phone iframe,.browser iframe').forEach(f=>{const base=f.parentElement.classList.contains('browser')?1440:390;f.style.transform=`scale(${f.parentElement.clientWidth/base})`})}
-let DEV='cel';
+let DEV='pc';
 function applyDev(){document.querySelectorAll('[data-dev]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dev===DEV)));
  const sp=$('#sp');if(sp)sp.classList.toggle('pc',DEV==='pc');
  const df=$('#dframe');if(df){df.className=DEV==='pc'?'browser':'phone';df.style.width=DEV==='pc'?'':'min(340px,100%)';const dh=$('#demoHero');if(dh)dh.classList.toggle('pcmode',DEV==='pc')}
